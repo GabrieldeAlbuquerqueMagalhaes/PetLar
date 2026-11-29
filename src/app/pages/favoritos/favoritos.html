@@ -1,0 +1,25 @@
+<div class="pagina">
+  <h1 class="pagina-titulo">Favoritos</h1>
+
+  @if (petService.listaFavoritos().length) {
+    <div class="grade">
+      @for (pet of petService.listaFavoritos(); track pet.id) {
+        <app-card-pet [pet]="pet" (abrir)="petAberto.set(pet)" />
+      }
+    </div>
+  } @else {
+    <div class="vazio">
+      <span class="icone">favorite</span>
+      <h3>Nenhum favorito ainda</h3>
+      <p>Toque no coração de um pet para acompanhar por aqui.</p>
+      <a class="botao" routerLink="/descobrir" style="margin-top: 16px">Ir para o Descobrir</a>
+    </div>
+  }
+</div>
+
+@if (petAberto(); as pet) {
+  <app-perfil-pet [pet]="pet" (fechar)="petAberto.set(null)" (queroConhecer)="queroConhecer(pet)" />
+}
+@if (petQueroConhecer(); as pet) {
+  <app-quero-conhecer [pet]="pet" (fechar)="petQueroConhecer.set(null)" />
+}

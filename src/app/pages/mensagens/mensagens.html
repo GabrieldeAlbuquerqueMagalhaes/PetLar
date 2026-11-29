@@ -1,0 +1,135 @@
+<div class="mensagens" [class.com-conversa]="conversa()">
+  <!-- LISTA DE CONVERSAS -->
+  <aside class="conversas">
+    <h1 class="pagina-titulo">Mensagens</h1>
+    @for (c of adocao.conversas(); track c.id) {
+      <button class="item-conversa" [class.marcada]="c.id === conversa()?.id" (click)="abrir(c.id)">
+        <img [src]="c.foto ? petService.foto(c.foto, 160) : petService.foto(petService.buscar(c.petId).fotos[0], 160)" alt="" />
+        <div class="resumo">
+          <b>{{ c.nome }}</b>
+          <p>{{ ultimaMensagem(c.id) }}</p>
+          <small>Sobre {{ petService.buscar(c.petId).nome }} · {{ c.status }}</small>
+        </div>
+        @if (c.naoLidas) { <span class="nao-lidas">{{ c.naoLidas }}</span> }
+      </button>
+    } @empty {
+      <div class="vazio">
+        <span class="icone">chat_bubble</span>
+        <h3>Nenhuma conversa ainda</h3>
+        <p>As conversas aparecem quando um responsável aceita sua solicitação.</p>
+      </div>
+    }
+  </aside>
+
+  <!-- CHAT -->
+  @if (conversa(); as c) {
+    <section class="chat">
+      <header class="chat-topo">
+        <button class="botao-icone voltar" (click)="voltar()" aria-label="Voltar"><span class="icone">arrow_back</span></button>
+        <img class="foto-redonda" [src]="petService.foto(petService.buscar(c.petId).fotos[0], 120)" alt="" />
+        <div class="quem">
+          <b>{{ c.nome }}</b>
+          <small>Conversa sobre {{ petService.buscar(c.petId).nome }} · {{ c.status }}</small>
+        </div>
+        @if (!c.bloqueada) {
+          <button class="botao-icone" (click)="encontroAberto.set(true)" aria-label="Marcar encontro"><span class="icone">calendar_month</span></button>
+        }
+        <div class="menu">
+          <button class="botao-icone" (click)="menuAberto.set(!menuAberto())" aria-label="Mais opções"><span class="icone">more_vert</span></button>
+          @if (menuAberto()) {
+            <div class="menu-lista">
+              <button (click)="denunciaAberta.set(true); menuAberto.set(false)"><span class="icone pequeno">flag</span> Denunciar</button>
+              @if (!c.bloqueada) {
+                <button class="perigo" (click)="bloquear()"><span class="icone pequeno">block</span> Bloquear {{ c.nome }}</button>
+              }
+            </div>
+          }
+        </div>
+      </header>
+
+      <div class="faixa-segura">
+        <span class="icone pequeno">shield</span>
+        Telefone e endereço não são compartilhados automaticamente.
+      </div>
+
+      <div class="area" #area>
+        @for (m of c.mensagens; track $index) {
+          @if (m.de === 'sistema') {
+            <p class="sistema">{{ m.texto }}</p>
+          } @else if (m.encontro) {
+            <div class="encontro">
+              <b><span class="icone pequeno">calendar_month</span> Proposta de encontro</b>
+              <span>{{ m.texto }}</span>
+            </div>
+          } @else {
+            <div class="balao" [class.meu]="m.de === 'eu'">
+              {{ m.texto }}
+              <time>{{ m.hora }}</time>
+            </div>
+          }
+        }
+        @if (adocao.digitando() === c.id) {
+          <div class="balao digitando"><i></i><i></i><i></i></div>
+        }
+      </div>
+
+      @if (c.bloqueada) {
+        <p class="bloqueada"><span class="icone pequeno">block</span> Você bloqueou esta conversa. Ninguém pode mais enviar mensagens aqui.</p>
+      } @else {
+        <div class="atalhos">
+          <button (click)="encontroAberto.set(true)"><span class="icone pequeno">calendar_month</span> Marcar encontro</button>
+          <button (click)="adocao.enviarMensagem(c.id, 'Quais cuidados ele precisa no dia a dia?')"><span class="icone pequeno">help</span> Cuidados diários</button>
+        </div>
+
+        <!-- (keyup.enter) envia quando aperta Enter -->
+        <div class="escrever">
+          <input #campo class="entrada" placeholder="Escreva uma mensagem..." (keyup.enter)="enviar(campo)" />
+          <button class="enviar" (click)="enviar(campo)" aria-label="Enviar"><span class="icone">send</span></button>
+        </div>
+      }
+    </section>
+
+    <!-- JANELA: MARCAR ENCONTRO -->
+    @if (encontroAberto()) {
+      <div class="fundo-modal" (click)="encontroAberto.set(false)"></div>
+      <div class="modal">
+        <div class="modal-topo">
+          <h2>Marcar encontro</h2>
+          <button class="botao-icone" (click)="encontroAberto.set(false)" aria-label="Fechar"><span class="icone">close</span></button>
+        </div>
+        <div class="modal-corpo">
+          <div class="lado-a-lado">
+            <label class="campo">
+              <span>Dia</span>
+              <input #campoData class="entrada" type="date" [value]="data()" (input)="data.set(campoData.value)" />
+            </label>
+            <label class="campo">
+              <span>Horário</span>
+              <input #campoHora class="entrada" type="time" [value]="hora()" (input)="hora.set(campoHora.value)" />
+            </label>
+          </div>
+          <div class="campo">
+            <span>Local</span>
+            @for (l of locais; track l) {
+              <button class="opcao-local" [class.marcado]="local() === l" (click)="local.set(l)">
+                <span class="icone pequeno">{{ local() === l ? 'radio_button_checked' : 'radio_button_unchecked' }}</span> {{ l }}
+              </button>
+            }
+          </div>
+          <div class="aviso">
+            <span class="icone">shield</span>
+            Prefira lugares públicos e movimentados. O Pet Lar nunca sugere endereço de casa.
+          </div>
+        </div>
+        <div class="modal-rodape">
+          <button class="botao botao-claro" (click)="encontroAberto.set(false)">Cancelar</button>
+          <button class="botao" [disabled]="!data()" (click)="confirmarEncontro()">Enviar proposta</button>
+        </div>
+      </div>
+    }
+
+    @if (denunciaAberta()) {
+      <app-denuncia [alvo]="'a conversa com ' + c.nome" (fechar)="denunciaAberta.set(false)" />
+    }
+  }
+</div>

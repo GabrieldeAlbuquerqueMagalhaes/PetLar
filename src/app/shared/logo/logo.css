@@ -1,0 +1,20 @@
+/* :host é o próprio <app-logo> */
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* o gato inclina a cabeça quando passa o mouse */
+.cabeca {
+  transform-origin: 62px 48px;
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+:host(:hover) .cabeca { transform: rotate(-9deg); }
+
+.nome {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.nome em { font-style: normal; color: var(--destaque); }

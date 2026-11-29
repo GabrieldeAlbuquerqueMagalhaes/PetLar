@@ -1,0 +1,85 @@
+<!-- BARRA LATERAL (computador): fechada mostra só os ícones; abre quando o mouse passa em cima -->
+<aside class="barra-lateral">
+  <a routerLink="/" class="item marca">
+    <app-logo [tamanho]="34" />
+    <span class="nome nome-marca">Pet <em>Lar</em></span>
+  </a>
+
+  <nav>
+    @for (item of menu(); track item.rota) {
+      <a class="item" [routerLink]="item.rota" routerLinkActive="ativo">
+        <span class="icone">{{ item.icone }}</span>
+        <span class="nome">{{ item.nome }}</span>
+        @if (item.contador) { <span class="contador">{{ item.contador }}</span> }
+      </a>
+    }
+    <button class="item" (click)="abrirNotificacoes()">
+      <span class="icone">notifications</span>
+      <span class="nome">Notificações</span>
+      @if (!notificacoesLidas()) { <span class="contador">{{ notificacoes.length }}</span> }
+    </button>
+  </nav>
+
+  <div class="rodape-lateral">
+    <a class="item novo" routerLink="/cadastrar-pet">
+      <span class="icone">add</span>
+      <span class="nome">Cadastrar pet</span>
+    </a>
+    <a class="item" routerLink="/perfil" routerLinkActive="ativo">
+      <span class="letra">{{ usuario.nome()[0] }}</span>
+      <span class="nome"><b>{{ usuario.nome() }}</b><small>Ver perfil</small></span>
+    </a>
+  </div>
+</aside>
+
+<!-- BARRA DE CIMA (só no celular) -->
+<header class="topo-celular">
+  <a routerLink="/inicio"><app-logo [tamanho]="30" [comNome]="true" /></a>
+  <div>
+    <a class="botao-icone" routerLink="/explorar" aria-label="Buscar"><span class="icone">search</span></a>
+    <a class="botao-icone" routerLink="/favoritos" aria-label="Favoritos"><span class="icone">favorite</span></a>
+    <button class="botao-icone sino" (click)="abrirNotificacoes()" aria-label="Notificações">
+      <span class="icone">notifications</span>
+      @if (!notificacoesLidas()) { <i class="ponto"></i> }
+    </button>
+  </div>
+</header>
+
+<!-- AQUI APARECE A TELA DA ROTA ATUAL -->
+<main class="conteudo">
+  <router-outlet />
+</main>
+
+<!-- BARRA DE BAIXO (só no celular) -->
+<nav class="barra-inferior">
+  @for (aba of abas(); track aba.rota) {
+    <a [routerLink]="aba.rota" routerLinkActive="ativo">
+      <span class="icone">{{ aba.icone }}</span>
+      {{ aba.nome }}
+      @if (aba.contador) { <span class="contador">{{ aba.contador }}</span> }
+    </a>
+  }
+</nav>
+
+<!-- PAINEL DE NOTIFICAÇÕES -->
+@if (notificacoesAbertas()) {
+  <div class="fundo-modal" (click)="notificacoesAbertas.set(false)"></div>
+  <div class="modal lateral">
+    <div class="modal-topo">
+      <h2>Notificações</h2>
+      <button class="botao-icone" (click)="notificacoesAbertas.set(false)" aria-label="Fechar"><span class="icone">close</span></button>
+    </div>
+    <div class="modal-corpo">
+      @for (n of notificacoes; track n.titulo) {
+        <div class="notificacao">
+          <span class="icone">{{ n.icone }}</span>
+          <div>
+            <b>{{ n.titulo }}</b>
+            <p>{{ n.texto }}</p>
+            <small>{{ n.quando }}</small>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

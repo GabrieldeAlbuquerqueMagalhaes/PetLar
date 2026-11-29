@@ -1,0 +1,79 @@
+<div class="descobrir">
+  <section class="palco" (touchstart)="comecouToque($event)" (touchend)="terminouToque($event)">
+    <!-- as fotos do pet: a do centro grande, as vizinhas menores dos lados -->
+    <div class="fotos" (click)="tocarNaFoto($event)">
+      @for (codigo of pet().fotos; track codigo; let i = $index) {
+        <img [src]="petService.foto(codigo, 1000)" [alt]="pet().nome" [class]="posicaoDaFoto(i)" />
+      }
+
+      <!-- por cima da foto do centro -->
+      <div class="sobre-foto">
+        <div class="barrinhas">
+          @for (codigo of pet().fotos; track codigo; let i = $index) {
+            <i [class.cheia]="i <= indiceFoto()"></i>
+          }
+        </div>
+
+        <div class="acoes" (click)="$event.stopPropagation()">
+          <button (click)="favoritar()" [class.ativo]="petService.ehFavorito(pet().id)">
+            <span class="icone" [class.cheio]="petService.ehFavorito(pet().id)">favorite</span>Salvar
+          </button>
+          <button (click)="perfilAberto.set(true)"><span class="icone">info</span>Detalhes</button>
+          <button (click)="compartilhar()"><span class="icone">share</span>Enviar</button>
+          <button (click)="denunciaAberta.set(true)"><span class="icone">flag</span>Denunciar</button>
+        </div>
+
+        <div class="dados-pet" (click)="$event.stopPropagation()">
+          <span class="compat">{{ pet().compatibilidade }}% compatível com sua rotina</span>
+          <h2>{{ pet().nome }} <small>{{ pet().idade }}</small></h2>
+          <p><span class="icone pequeno">location_on</span> {{ pet().bairro }} · {{ pet().distancia }} · {{ responsavel().nome }}</p>
+          <div class="chips">
+            @for (c of pet().caracteristicas; track c) { <span>{{ c }}</span> }
+          </div>
+          @if (adocao.jaPediu(pet().id)) {
+            <button class="botao botao-grande botao-largo enviado" disabled>✓ Solicitação enviada</button>
+          } @else {
+            <button class="botao botao-grande botao-largo" (click)="queroConhecerAberto.set(true)">
+              <span class="icone">favorite</span> Quero conhecer
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- trocar de pet -->
+    <div class="navegacao">
+      <button class="botao-icone" (click)="petAnterior()" [disabled]="indicePet() === 0" aria-label="Pet anterior"><span class="icone">keyboard_arrow_up</span></button>
+      <span>{{ indicePet() + 1 }}/{{ petService.pets.length }}</span>
+      <button class="botao-icone" (click)="proximoPet()" [disabled]="indicePet() === petService.pets.length - 1" aria-label="Próximo pet"><span class="icone">keyboard_arrow_down</span></button>
+    </div>
+  </section>
+
+  <!-- painel da direita: por que combina -->
+  <aside class="lateral">
+    <div class="topo-lateral">
+      <app-anel [valor]="pet().compatibilidade" [tamanho]="72" />
+      <div>
+        <h3>{{ pet().compatibilidade >= 90 ? 'Muito compatível' : 'Compatível' }}</h3>
+        <small>Por que {{ pet().nome }} combina com você</small>
+      </div>
+    </div>
+    <app-fatores [fatores]="pet().fatores" />
+    <button class="botao botao-claro botao-largo" (click)="perfilAberto.set(true)">Ver perfil completo</button>
+    <div class="aviso">
+      <span class="icone">info</span>
+      A compatibilidade é uma indicação baseada no seu questionário. Ela ajuda, mas não substitui conversa e encontro.
+    </div>
+    <p class="dica">Dica: use as setas do teclado ↑ ↓ ← →</p>
+  </aside>
+</div>
+
+@if (perfilAberto()) {
+  <app-perfil-pet [pet]="pet()" (fechar)="perfilAberto.set(false)" (queroConhecer)="queroConhecer()" />
+}
+@if (queroConhecerAberto()) {
+  <app-quero-conhecer [pet]="pet()" (fechar)="queroConhecerAberto.set(false)" />
+}
+@if (denunciaAberta()) {
+  <app-denuncia [alvo]="'o anúncio de ' + pet().nome" (fechar)="denunciaAberta.set(false)" />
+}

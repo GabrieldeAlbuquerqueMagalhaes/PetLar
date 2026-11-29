@@ -1,0 +1,72 @@
+.descobrir { display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+
+/* ---------- PALCO (onde ficam as fotos) ---------- */
+.palco { position: relative; display: flex; align-items: center; justify-content: center; padding: 24px 90px; overflow: hidden; }
+
+.fotos { position: relative; height: min(100%, 740px); aspect-ratio: 3 / 4; cursor: pointer; }
+
+/* todas as fotos ficam no mesmo lugar; a classe decide onde cada uma aparece */
+.fotos img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover;
+  border-radius: 34px;
+  box-shadow: 0 24px 50px -24px rgba(16, 36, 43, .5);
+  transition: transform .5s var(--curva), opacity .5s;
+}
+.fotos img.centro { z-index: 2; }
+.fotos img.esquerda { transform: translateX(-62%) scale(.75); opacity: .45; }
+.fotos img.direita { transform: translateX(62%) scale(.75); opacity: .45; }
+.fotos img.escondida { opacity: 0; transform: scale(.5); }
+
+/* camada por cima da foto do centro */
+.sobre-foto {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; flex-direction: column;
+  border-radius: 34px; color: #fff;
+  background: linear-gradient(rgba(0, 0, 0, .3), transparent 20%, transparent 48%, rgba(10, 24, 28, .9));
+}
+.barrinhas { display: flex; gap: 5px; padding: 18px; }
+.barrinhas i { flex: 1; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .35); }
+.barrinhas i.cheia { background: #fff; }
+
+.acoes { position: absolute; right: 14px; top: 20%; display: grid; gap: 10px; }
+.acoes button { display: grid; justify-items: center; gap: 4px; border: 0; background: none; color: #fff; font-size: 11px; font-weight: 700; }
+.acoes .icone { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .18); backdrop-filter: blur(12px); }
+.acoes .ativo .icone { background: #fff; color: var(--coral); }
+
+.dados-pet { margin-top: auto; padding: 0 22px 22px; cursor: default; }
+.compat { display: inline-block; padding: 6px 14px; border-radius: 99px; background: rgba(10, 24, 28, .5); font-size: 13px; font-weight: 600; margin-bottom: 12px; color: #93e3de; }
+.dados-pet h2 { font-size: 40px; }
+.dados-pet h2 small { font-family: var(--fonte-texto); font-size: 18px; font-weight: 500; opacity: .85; }
+.dados-pet p { display: flex; align-items: center; gap: 4px; font-size: 14px; opacity: .85; margin-top: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 16px; }
+.chips span { padding: 6px 12px; border-radius: 99px; background: rgba(255, 255, 255, .16); font-size: 12.5px; font-weight: 600; }
+.enviado { background: #fff; opacity: 1; }
+
+.navegacao { position: absolute; right: 24px; top: 50%; translate: 0 -50%; display: grid; justify-items: center; gap: 8px; z-index: 4; font-weight: 700; color: var(--texto-2); }
+.navegacao .botao-icone { background: var(--superficie); box-shadow: 0 0 0 1px var(--linha); }
+.navegacao .botao-icone:disabled { opacity: .35; }
+
+/* ---------- PAINEL DA DIREITA ---------- */
+.lateral { display: flex; flex-direction: column; gap: 16px; padding: 24px; border-left: 1px solid var(--linha); background: #faf6ee; overflow-y: auto; }
+.topo-lateral { display: flex; align-items: center; gap: 16px; }
+.topo-lateral h3 { font-size: 19px; }
+.topo-lateral small { color: var(--texto-3); }
+.dica { font-size: 12.5px; color: var(--texto-3); text-align: center; }
+
+/* ---------- TELAS MENORES ---------- */
+@media (max-width: 1250px) {
+  .descobrir { grid-template-columns: 1fr; }
+  .lateral { display: none; }
+}
+@media (max-width: 760px) {
+  .descobrir { height: calc(100vh - 58px - 72px); }
+  .palco { padding: 0 8px 8px; }
+  .fotos { height: 100%; width: 100%; aspect-ratio: auto; }
+  .fotos img { border-radius: 28px; }
+  .fotos img.esquerda, .fotos img.direita { opacity: 0; }
+  .sobre-foto { border-radius: 28px; }
+  .dados-pet h2 { font-size: 32px; }
+  .acoes { top: 70px; }
+  .navegacao { right: 16px; top: auto; bottom: auto; translate: none; top: 76px; display: none; }
+}

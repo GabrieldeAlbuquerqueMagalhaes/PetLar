@@ -1,0 +1,42 @@
+.fechar {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  width: 40px; height: 40px; border: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, .9);
+}
+
+.rolagem { flex: 1; overflow-y: auto; }
+
+/* scroll-snap: ao rolar para o lado, a foto "encaixa" no lugar */
+.galeria { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; aspect-ratio: 4 / 3.5; scrollbar-width: none; }
+.galeria img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: center; }
+
+.conteudo { padding: 22px 24px 28px; }
+.cabecalho { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.cabecalho > div { flex: 1; }
+.cabecalho h2 { font-size: 36px; }
+.cabecalho p { display: flex; align-items: center; gap: 4px; color: var(--texto-2); font-size: 14px; margin-top: 6px; }
+
+.dados { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dados div { padding: 12px 14px; border-radius: 16px; background: var(--superficie-2); }
+.dados small { display: block; font-size: 12px; color: var(--texto-3); }
+
+h4 { font-size: 16px; margin: 24px 0 10px; }
+.historia { color: var(--texto-2); line-height: 1.6; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.itens { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.itens div { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--linha); font-size: 14px; font-weight: 600; }
+.itens span { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; text-transform: capitalize; }
+.sim { color: var(--destaque); background: rgba(25, 191, 183, .16); }
+.nao { color: #b93b33; background: rgba(226, 84, 74, .12); }
+.atencao { color: #7f5205; background: rgba(242, 177, 63, .2); }
+.outro { color: var(--texto-2); background: var(--superficie-2); }
+
+.responsavel { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px; background: var(--superficie-2); margin-bottom: 14px; }
+.responsavel small { display: block; font-size: 13px; color: var(--texto-3); }
+
+.links { display: flex; gap: 8px; margin-top: 14px; }
+
+.favoritar { width: 54px; height: 54px; background: var(--superficie-2); }
+.favoritar .cheio { color: var(--coral); }

@@ -1,0 +1,59 @@
+.topo { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+
+/* cartão escuro de boas-vindas, com o gato de marca d'água */
+.ola {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+  min-height: 250px; padding: 30px;
+  border-radius: 32px; background: var(--tinta); color: #fff;
+}
+.ola::after {
+  content: ""; position: absolute; right: -30px; bottom: -40px;
+  width: 280px; height: 260px;
+  background: url("/logo-mark.svg") center / contain no-repeat;
+  filter: invert(1); opacity: .08;
+}
+.ola small { color: #93e3de; font-weight: 700; font-size: 14px; }
+.ola h1 { font-size: 36px; margin-top: 8px; max-width: 520px; }
+.ola h1 em { font-style: normal; color: #43cec7; }
+.botoes { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; }
+.transparente { background: rgba(255, 255, 255, .12); color: #fff; }
+.transparente:hover { background: rgba(255, 255, 255, .2); }
+
+.perfil { padding: 24px; display: grid; gap: 10px; align-content: start; }
+.perfil-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.perfil-topo small { color: var(--texto-3); }
+.perfil p { display: flex; align-items: center; gap: 8px; color: var(--texto-2); font-size: 14px; }
+.perfil .feito { color: var(--destaque); }
+.perfil .botao { justify-self: start; margin-top: 4px; }
+
+.andamento { display: flex; align-items: center; gap: 20px; padding: 16px 20px 16px 16px; margin-top: 18px; }
+.andamento img { width: 76px; height: 76px; border-radius: 22px; object-fit: cover; }
+.andamento-texto { flex: 1; }
+.andamento-texto small { color: var(--texto-3); }
+.andamento-texto b { color: var(--texto); }
+.etapas { display: flex; gap: 4px; margin-top: 10px; }
+.etapas i { flex: 1; height: 5px; border-radius: 99px; background: rgba(16, 36, 43, .1); }
+.etapas i.feita { background: var(--turquesa); }
+.etapas i.agora { background: var(--tinta); }
+
+.titulo-secao a { color: var(--destaque); font-weight: 700; font-size: 14.5px; }
+
+.grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+.atalhos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.atalhos a { display: grid; gap: 4px; padding: 20px; transition: transform .3s var(--curva); }
+.atalhos a:hover { transform: translateY(-3px); }
+.atalhos .icone { width: 46px; height: 46px; margin-bottom: 10px; border-radius: 15px; display: grid; place-items: center; background: var(--turquesa-suave); color: var(--destaque); }
+.atalhos small { color: var(--texto-3); }
+
+@media (max-width: 1000px) {
+  .topo { grid-template-columns: 1fr; }
+  .grade, .atalhos { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) {
+  .ola h1 { font-size: 28px; }
+  .andamento { flex-wrap: wrap; }
+  .andamento .botao { width: 100%; }
+  .grade { gap: 10px; }
+}

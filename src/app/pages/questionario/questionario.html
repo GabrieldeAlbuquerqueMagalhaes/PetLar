@@ -1,0 +1,30 @@
+<div class="pagina">
+  <h1 class="pagina-titulo">Questionário de compatibilidade</h1>
+  <p class="pagina-subtitulo">Leva uns 2 minutos. O responsável vê só as respostas, nunca seus documentos.</p>
+
+  <div class="progresso cartao">
+    <b>{{ porcentagem() }}% respondido</b>
+    <div class="barra"><i [style.width.%]="porcentagem()"></i></div>
+    <small>{{ respondidas() }} de {{ perguntas.length }} perguntas</small>
+  </div>
+
+  @for (p of perguntas; track p.pergunta; let i = $index) {
+    <!-- mostra o nome do grupo só na primeira pergunta de cada grupo -->
+    @if (i === 0 || perguntas[i - 1].grupo !== p.grupo) {
+      <h4>{{ p.grupo }}</h4>
+    }
+    <div class="cartao pergunta" [class.respondida]="p.resposta()">
+      <b>{{ p.pergunta }}</b>
+      <div class="opcoes">
+        @for (o of p.opcoes; track o) {
+          <button [class.marcada]="p.resposta() === o" (click)="p.resposta.set(o)">{{ o }}</button>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="rodape">
+    <p>As preferências ajudam nas recomendações, mas não escondem nenhum pet.</p>
+    <button class="botao botao-grande" (click)="salvar()">Salvar respostas</button>
+  </div>
+</div>

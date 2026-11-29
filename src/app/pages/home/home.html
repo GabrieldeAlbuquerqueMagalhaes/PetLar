@@ -1,0 +1,72 @@
+<div class="pagina">
+  <div class="topo">
+    <!-- boas-vindas -->
+    <section class="ola">
+      <small>{{ saudacao }}, {{ usuario.nome() }} 👋</small>
+      <h1>Tem {{ petService.pets.length }} pets perto de você esperando para <em>te conhecer</em>.</h1>
+      <div class="botoes">
+        <a class="botao" routerLink="/descobrir"><span class="icone">explore</span> Abrir o feed</a>
+        <a class="botao transparente" routerLink="/explorar">Explorar com filtros</a>
+      </div>
+    </section>
+
+    <!-- perfil de compatibilidade -->
+    <section class="cartao perfil">
+      <div class="perfil-topo">
+        <app-anel [valor]="usuario.perfilCompleto()" [tamanho]="64" />
+        <div>
+          <h3>Perfil de compatibilidade</h3>
+          <small>Quanto mais completo, melhores as recomendações</small>
+        </div>
+      </div>
+      @if (usuario.perfilCompleto() < 100) {
+        <p><span class="icone pequeno feito">check_circle</span> Moradia e pessoas da casa</p>
+        <p><span class="icone pequeno feito">check_circle</span> Rotina e tempo sozinho</p>
+        <p><span class="icone pequeno">radio_button_unchecked</span> Experiência e preferências</p>
+        <a class="botao botao-pequeno botao-claro" routerLink="/questionario">Continuar questionário</a>
+      } @else {
+        <p><span class="icone pequeno feito">check_circle</span> Tudo respondido! Suas recomendações estão completas.</p>
+      }
+    </section>
+  </div>
+
+  <!-- adoção em andamento -->
+  @if (emAndamento(); as s) {
+    <section class="cartao andamento">
+      <img [src]="petService.foto(petService.buscar(s.petId).fotos[0], 200)" alt="" />
+      <div class="andamento-texto">
+        <h3>Sua adoção de {{ petService.buscar(s.petId).nome }}</h3>
+        <small>Próximo passo: <b>{{ s.proximoPasso }}</b></small>
+        <!-- uma barrinha para cada etapa -->
+        <div class="etapas">
+          @for (e of etapas; track e; let i = $index) {
+            <i [class.feita]="i < s.etapa" [class.agora]="i === s.etapa"></i>
+          }
+        </div>
+      </div>
+      <a class="botao botao-escuro" routerLink="/solicitacoes">Ver processo</a>
+    </section>
+  }
+
+  <div class="titulo-secao"><h2>Recomendados para você</h2><a routerLink="/explorar">Ver todos</a></div>
+  <div class="grade">
+    @for (pet of recomendados; track pet.id) {
+      <app-card-pet [pet]="pet" (abrir)="petAberto.set(pet)" />
+    }
+  </div>
+
+  <div class="titulo-secao"><h2>Atalhos</h2></div>
+  <div class="atalhos">
+    <a class="cartao" routerLink="/favoritos"><span class="icone">favorite</span><b>Favoritos</b><small>{{ petService.favoritos().length }} pets salvos</small></a>
+    <a class="cartao" routerLink="/mensagens"><span class="icone">chat_bubble</span><b>Mensagens</b><small>{{ adocao.conversas().length }} conversas</small></a>
+    <a class="cartao" routerLink="/cadastrar-pet"><span class="icone">add</span><b>Divulgar um pet</b><small>Cadastro em 5 etapas</small></a>
+    <a class="cartao" routerLink="/responsavel"><span class="icone">volunteer_activism</span><b>Área do responsável</b><small>{{ adocao.candidatosNovos() }} candidatos novos</small></a>
+  </div>
+</div>
+
+@if (petAberto(); as pet) {
+  <app-perfil-pet [pet]="pet" (fechar)="petAberto.set(null)" (queroConhecer)="queroConhecer(pet)" />
+}
+@if (petQueroConhecer(); as pet) {
+  <app-quero-conhecer [pet]="pet" (fechar)="petQueroConhecer.set(null)" />
+}

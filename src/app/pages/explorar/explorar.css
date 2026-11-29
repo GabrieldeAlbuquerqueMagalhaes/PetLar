@@ -1,0 +1,27 @@
+.busca {
+  display: flex; align-items: center; gap: 10px;
+  height: 50px; padding: 0 16px; margin-bottom: 14px;
+  border-radius: 16px; background: var(--superficie-2); color: var(--texto-3);
+}
+.busca:focus-within { box-shadow: 0 0 0 2px var(--turquesa); background: var(--superficie); }
+.busca input { flex: 1; border: 0; outline: 0; background: none; font-size: 15px; color: var(--texto); }
+
+.filtros { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 18px; }
+.filtros button {
+  height: 38px; padding: 0 16px; flex: none;
+  border: 0; border-radius: 99px;
+  background: none; box-shadow: inset 0 0 0 1.5px rgba(16, 36, 43, .18);
+  font-weight: 600; color: var(--texto-2);
+}
+.filtros button.ativo { background: var(--tinta); color: #fff; box-shadow: none; }
+
+.linha-ordem { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.quantidade { color: var(--texto-3); font-size: 14px; }
+.ordem { height: 38px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--superficie); box-shadow: inset 0 0 0 1.5px var(--linha); font-weight: 600; }
+
+/* auto-fill: cabe quantos cartões couberem, cada um com no mínimo 220px */
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+
+@media (max-width: 760px) {
+  .grade { grid-template-columns: 1fr 1fr; gap: 10px; }
+}

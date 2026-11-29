@@ -1,0 +1,219 @@
+/* Estilos globais do Pet Lar: valem para o site inteiro.
+   O estilo específico de cada tela fica no .css da própria tela. */
+
+/* ---------- 1. Cores e medidas da marca ---------- */
+:root {
+  /* paleta (vem da logo) */
+  --tinta: #10242b;
+  --turquesa: #19bfb7;
+  --turquesa-texto: #0a756e;   /* turquesa mais escuro, para texto (o claro fica difícil de ler) */
+  --turquesa-suave: #d3efeb;
+  --creme: #fbf6ec;
+  --coral: #ff7b6b;
+  --amarelo: #f2b13f;
+
+  /* para que cada cor serve */
+  --fundo: #f4eee2;
+  --superficie: #fffcf6;
+  --superficie-2: #ede5d6;
+  --texto: var(--tinta);
+  --texto-2: #3b5257;
+  --texto-3: #53686a;
+  --linha: rgba(16, 36, 43, 0.12);
+  --destaque: var(--turquesa-texto);
+
+  --raio: 26px;
+  --sombra: 0 4px 14px rgba(16, 36, 43, 0.08), 0 18px 40px -14px rgba(16, 36, 43, 0.18);
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --fonte-titulo: "Manrope", system-ui, sans-serif;
+  --fonte-texto: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--fonte-texto);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+p { margin: 0; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+:focus-visible { outline: 2.5px solid var(--turquesa); outline-offset: 2px; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }   /* rolagem suave nos links do menu */
+
+/* espaço padrão das telas do app */
+.pagina { max-width: 1200px; margin: 0 auto; padding: 28px 32px 60px; }
+.pagina-titulo { font-size: 32px; margin-bottom: 20px; }
+.pagina-subtitulo { color: var(--texto-2); margin: -12px 0 20px; }
+@media (max-width: 760px) {
+  .pagina { padding: 16px 16px 40px; }
+  .pagina-titulo { font-size: 26px; }
+}
+
+/* ---------- 3. Ícones (Material Symbols, do Google) ----------
+   Uso: <span class="icone">favorite</span>  →  coração
+   Lista de nomes: https://fonts.google.com/icons */
+.icone {
+  font-family: "Material Symbols Rounded";
+  font-size: 22px;
+  line-height: 1;
+  font-variation-settings: "FILL" 0, "wght" 400;
+  user-select: none;
+  flex: none;
+}
+.icone.cheio { font-variation-settings: "FILL" 1, "wght" 400; }
+.icone.pequeno { font-size: 18px; }
+
+/* ---------- 4. Botões ---------- */
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 20px;
+  border: 0; border-radius: 999px;
+  background: var(--turquesa); color: var(--tinta);
+  font-weight: 700;
+  transition: transform .2s, background .2s;
+}
+.botao:hover { background: #2cc9c1; }
+.botao:active { transform: scale(.96); }
+.botao:disabled { opacity: .5; pointer-events: none; }
+.botao-grande { height: 54px; padding: 0 26px; font-size: 16px; }
+.botao-pequeno { height: 36px; padding: 0 14px; font-size: 14px; }
+.botao-claro { background: var(--superficie-2); }
+.botao-claro:hover { background: #e4dac8; }
+.botao-escuro { background: var(--tinta); color: var(--creme); }
+.botao-escuro:hover { background: #1e3f49; }
+.botao-contorno { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(16, 36, 43, .2); }
+.botao-contorno:hover { background: transparent; box-shadow: inset 0 0 0 1.5px var(--turquesa); }
+.botao-largo { width: 100%; }
+
+.botao-icone {
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%;
+  background: none;
+}
+.botao-icone:hover { background: var(--superficie-2); }
+
+/* ---------- 5. Peças pequenas ---------- */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 30px; padding: 0 12px;
+  border-radius: 999px;
+  background: var(--superficie-2); color: var(--texto-2);
+  font-size: 13px; font-weight: 600;
+}
+
+.cartao {
+  background: var(--superficie);
+  border-radius: var(--raio);
+  box-shadow: 0 0 0 1px var(--linha);
+}
+
+.foto-redonda { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; }
+
+.letra {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  background: var(--turquesa-suave); color: var(--destaque);
+  font-weight: 800;
+}
+
+.verificado { color: var(--turquesa); font-size: 18px; vertical-align: -3px; }
+
+.status {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; white-space: nowrap;
+}
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status.analise { color: #7f5205; background: rgba(242, 177, 63, .2); }
+.status.aceita { color: var(--destaque); background: rgba(25, 191, 183, .16); }
+.status.recusada { color: #b93b33; background: rgba(226, 84, 74, .12); }
+.status.concluida { color: #1c7a4c; background: rgba(23, 166, 115, .14); }
+
+.titulo-secao { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 32px 0 14px; }
+.titulo-secao h2 { font-size: 21px; }
+
+.vazio { text-align: center; padding: 60px 20px; color: var(--texto-2); }
+.vazio .icone { font-size: 48px; color: var(--destaque); margin-bottom: 10px; }
+.vazio h3 { color: var(--texto); margin-bottom: 6px; }
+
+.campo { display: grid; gap: 6px; margin-bottom: 14px; }
+.campo > span { font-size: 14px; font-weight: 700; }
+.entrada {
+  width: 100%; padding: 12px 14px;
+  border: 0; border-radius: 14px;
+  background: var(--superficie-2);
+  outline: none;
+}
+.entrada:focus { box-shadow: 0 0 0 2px var(--turquesa); background: var(--superficie); }
+textarea.entrada { min-height: 90px; resize: vertical; }
+
+.aviso {
+  display: flex; gap: 10px;
+  padding: 12px 14px; border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--linha);
+  font-size: 13px; color: var(--texto-3);
+}
+.aviso .icone { color: var(--destaque); font-size: 18px; }
+
+/* ---------- 6. Modais ----------
+   .fundo-modal escurece a tela; .modal é a janela do meio;
+   .modal.lateral vira um painel que entra pela direita. */
+.fundo-modal {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(10, 24, 28, .45);
+  backdrop-filter: blur(3px);
+  animation: aparecer .25s;
+}
+.modal {
+  position: fixed; z-index: 101;
+  left: 50%; top: 50%; translate: -50% -50%;
+  width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 40px);
+  display: flex; flex-direction: column;
+  background: var(--superficie);
+  border-radius: 28px;
+  box-shadow: 0 30px 80px -20px rgba(10, 24, 28, .5);
+  overflow: hidden;
+  animation: subir .35s var(--curva);
+}
+.modal.lateral {
+  left: auto; right: 12px; top: 12px; bottom: 12px; translate: none;
+  width: min(520px, calc(100vw - 24px)); max-height: none;
+}
+.modal-topo { display: flex; align-items: center; gap: 12px; padding: 20px 22px 6px; }
+.modal-topo h2 { font-size: 20px; flex: 1; }
+.modal-corpo { padding: 16px 22px; overflow-y: auto; flex: 1; }
+.modal-rodape { display: flex; gap: 10px; padding: 14px 22px 20px; border-top: 1px solid var(--linha); }
+.modal-rodape .botao { flex: 1; }
+
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes subir { from { opacity: 0; transform: translateY(20px); } }
+
+/* no celular, o modal vira uma "gaveta" que sobe de baixo, como no iPhone */
+@media (max-width: 760px) {
+  .modal, .modal.lateral {
+    left: 0; right: 0; top: auto; bottom: 0; translate: none;
+    width: 100%; max-height: calc(100vh - 40px);
+    border-radius: 28px 28px 0 0;
+  }
+}

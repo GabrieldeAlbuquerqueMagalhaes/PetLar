@@ -1,0 +1,106 @@
+/* ---------- BARRA LATERAL ----------
+   Fechada ela tem 80px e mostra só os ícones.
+   Com o mouse em cima (:hover), ela cresce para 250px e os nomes aparecem.
+   Ela fica POR CIMA do conteúdo, então a tela não "pula" quando ela abre. */
+.barra-lateral {
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 30;
+  width: 80px;
+  display: flex; flex-direction: column;
+  padding: 18px 12px 16px;
+  background: #faf6ee;
+  border-right: 1px solid var(--linha);
+  overflow: hidden;                          /* esconde os nomes enquanto ela está fechada */
+  transition: width .3s var(--curva), box-shadow .3s;
+}
+.barra-lateral:hover,
+.barra-lateral:focus-within {                /* focus-within: também abre quem navega pelo teclado */
+  width: 270px;
+  box-shadow: 20px 0 50px -20px rgba(16, 36, 43, .3);
+}
+
+/* os nomes ficam invisíveis e aparecem quando a barra abre */
+.nome { opacity: 0; white-space: nowrap; transition: opacity .2s; }
+.barra-lateral:hover .nome,
+.barra-lateral:focus-within .nome { opacity: 1; }
+
+nav { display: grid; gap: 2px; }
+
+.item {
+  position: relative;
+  display: flex; align-items: center; gap: 16px;
+  width: 100%; min-height: 48px;
+  padding: 0 0 0 16px;                       /* o ícone fica sempre no mesmo lugar, aberta ou fechada */
+  border: 0; border-radius: 15px;
+  background: none;
+  font-size: 15px; font-weight: 600; color: var(--texto-2);
+  text-align: left;
+}
+.item:hover { background: var(--superficie-2); color: var(--texto); }
+/* routerLinkActive coloca a classe "ativo" no link da tela atual */
+.item.ativo { background: var(--turquesa-suave); color: var(--texto); font-weight: 700; }
+.item.ativo .icone { color: var(--destaque); font-variation-settings: "FILL" 1; }
+
+.marca { padding-left: 11px; margin-bottom: 18px; min-height: 52px; }
+.marca:hover { background: none; }
+.nome-marca { font-family: var(--fonte-titulo); font-weight: 800; font-size: 22px; letter-spacing: -0.03em; color: var(--texto); }
+.nome-marca em { font-style: normal; color: var(--destaque); }
+
+/* bolinha vermelha: fechada fica em cima do ícone; aberta vai para a direita */
+.contador {
+  position: absolute; top: 5px; left: 32px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  display: grid; place-items: center;
+  border-radius: 99px;
+  background: #c9433a; color: #fff;
+  font-size: 11px; font-weight: 700;
+}
+.barra-lateral:hover .contador,
+.barra-lateral:focus-within .contador { left: auto; right: 10px; top: 15px; }
+
+.rodape-lateral { margin-top: auto; display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--linha); }
+.novo { background: var(--tinta); color: #fff; }
+.novo:hover { background: #1e3f49; color: #fff; }
+.item .letra { width: 30px; height: 30px; margin-left: -4px; font-size: 13px; }
+.item small { display: block; font-size: 12px; font-weight: 500; color: var(--texto-3); }
+
+/* ---------- CONTEÚDO ---------- */
+.conteudo { margin-left: 80px; min-height: 100vh; }
+
+/* ---------- SÓ NO CELULAR ---------- */
+.topo-celular, .barra-inferior { display: none; }
+
+.notificacao { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--linha); }
+.notificacao > .icone { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--turquesa-suave); color: var(--destaque); }
+.notificacao p { font-size: 14px; color: var(--texto-2); }
+.notificacao small { font-size: 12px; color: var(--texto-3); }
+
+/* celular: some a barra lateral, aparecem a barra de cima e a de baixo */
+@media (max-width: 760px) {
+  .barra-lateral { display: none; }
+  .conteudo { margin-left: 0; padding-bottom: 76px; }
+
+  .topo-celular {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 58px; padding: 0 4px 0 16px;
+    background: rgba(244, 238, 226, .85);
+    backdrop-filter: blur(18px);
+  }
+  .topo-celular > div { display: flex; }
+  .sino { position: relative; }
+  .ponto { position: absolute; top: 10px; right: 11px; width: 9px; height: 9px; border-radius: 50%; background: #c9433a; }
+
+  .barra-inferior {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    height: 72px; padding: 8px 4px 10px;
+    background: rgba(250, 246, 238, .92);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid var(--linha);
+  }
+  .barra-inferior a { position: relative; display: grid; justify-items: center; gap: 2px; font-size: 10.5px; font-weight: 700; color: var(--texto-3); }
+  .barra-inferior .icone { font-size: 26px; }
+  .barra-inferior a.ativo { color: var(--destaque); }
+  .barra-inferior a.ativo .icone { font-variation-settings: "FILL" 1; }
+  .barra-inferior .contador { top: -2px; left: calc(50% + 6px); }
+}

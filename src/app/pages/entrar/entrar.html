@@ -1,0 +1,62 @@
+<div class="tela">
+  <!-- lado esquerdo: a marca -->
+  <section class="marca">
+    <a routerLink="/" class="voltar"><span class="icone">arrow_back</span> Voltar</a>
+    <app-logo [tamanho]="150" />
+    <h1>Todo pet merece um <em>lar</em>.</h1>
+    <p>Entre para descobrir pets perto de você e acompanhar suas adoções.</p>
+  </section>
+
+  <!-- lado direito: o formulário -->
+  <section class="lado-form">
+    <div class="cartao formulario">
+      <div class="abas">
+        <button [class.ativa]="modo() === 'entrar'" (click)="trocarModo('entrar')">Entrar</button>
+        <button [class.ativa]="modo() === 'criar'" (click)="trocarModo('criar')">Criar conta</button>
+      </div>
+
+      <h2>{{ modo() === 'entrar' ? 'Que bom te ver de novo' : 'Crie sua conta' }}</h2>
+
+      @if (modo() === 'criar') {
+        <label class="campo">
+          <span>Nome</span>
+          <input #campoNome class="entrada" placeholder="Seu nome" (input)="nome.set(campoNome.value)" />
+        </label>
+      }
+
+      <label class="campo">
+        <span>E-mail</span>
+        <input #campoEmail class="entrada" type="email" placeholder="voce@email.com" (input)="email.set(campoEmail.value)" />
+      </label>
+
+      <label class="campo">
+        <span>Senha</span>
+        <div class="senha">
+          <input #campoSenha class="entrada" [type]="mostrarSenha() ? 'text' : 'password'" placeholder="Mínimo de 6 caracteres" (input)="senha.set(campoSenha.value)" (keyup.enter)="enviar()" />
+          <button class="botao-icone" type="button" (click)="mostrarSenha.set(!mostrarSenha())" aria-label="Mostrar senha">
+            <span class="icone">{{ mostrarSenha() ? 'visibility_off' : 'visibility' }}</span>
+          </button>
+        </div>
+      </label>
+
+      @if (modo() === 'criar') {
+        <label class="termos">
+          <input type="checkbox" [checked]="aceitouTermos()" (change)="aceitouTermos.set(!aceitouTermos())" />
+          Li e aceito os Termos de uso e a Política de privacidade (LGPD).
+        </label>
+      }
+
+      @if (erro()) {
+        <p class="erro"><span class="icone pequeno">error</span> {{ erro() }}</p>
+      }
+
+      <button class="botao botao-grande botao-largo" (click)="enviar()">
+        {{ modo() === 'entrar' ? 'Entrar' : 'Criar conta' }}
+      </button>
+
+      @if (modo() === 'entrar') {
+        <button class="esqueci" (click)="esqueciSenha()">Esqueci minha senha</button>
+      }
+    </div>
+  </section>
+</div>

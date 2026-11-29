@@ -1,0 +1,16 @@
+<svg class="gato" viewBox="0 0 140 130" role="img" aria-label="Gato do Pet Lar"
+     [style.width]="tamanho() + 'px'">
+  <path d="M96 118 C 116 122, 128 112, 124 98" fill="none" stroke="var(--tinta)" stroke-width="10" stroke-linecap="round" />
+  <path d="M40 122 C 24 122, 22 100, 30 86 C 38 72, 50 66, 62 66 C 80 66, 94 76, 100 94 C 106 112, 98 122, 86 122 Z" fill="var(--tinta)" stroke="var(--tinta)" stroke-width="6" stroke-linejoin="round" />
+  <g class="cabeca">
+    <path d="M32 48 C 32 36, 34 24, 38 16 C 40 13, 43 13, 45 15 L 52 23 C 58 21, 66 21, 72 23 L 79 15 C 81 13, 84 13, 86 16 C 90 24, 92 36, 92 48 C 92 62, 79 71, 62 71 C 45 71, 32 62, 32 48 Z" fill="var(--tinta)" stroke="var(--tinta)" stroke-width="6" stroke-linejoin="round" />
+    <path d="M43 46 H 59 C 59 50.5, 55.5 52.5, 51 52.5 C 46.5 52.5, 43 50.5, 43 46 Z" fill="var(--creme)" />
+    <path d="M65 46 H 81 C 81 50.5, 77.5 52.5, 73 52.5 C 68.5 52.5, 65 50.5, 65 46 Z" fill="var(--creme)" />
+    <ellipse cx="51" cy="49.2" rx="1.7" ry="3.1" fill="var(--tinta)" />
+    <ellipse cx="73" cy="49.2" rx="1.7" ry="3.1" fill="var(--tinta)" />
+  </g>
+</svg>
+
+@if (comNome()) {
+  <span class="nome" [style.font-size]="tamanho() * 0.6 + 'px'">Pet <em>Lar</em></span>
+}

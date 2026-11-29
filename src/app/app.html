@@ -1,0 +1,9 @@
+<router-outlet />
+
+<!-- aviso rápido: fica aqui no componente principal para funcionar em qualquer tela -->
+@if (aviso.texto()) {
+  <div class="aviso-rapido" role="status">
+    <span class="icone">check_circle</span>
+    {{ aviso.texto() }}
+  </div>
+}

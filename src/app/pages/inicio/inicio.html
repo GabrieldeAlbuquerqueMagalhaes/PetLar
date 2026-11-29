@@ -1,0 +1,266 @@
+<!-- MENU -->
+<header class="menu">
+  <app-logo [tamanho]="34" [comNome]="true" />
+
+  <nav class="links">
+    <a href="#como-funciona">Como funciona</a>
+    <a href="#match">O match</a>
+    <a href="#seguranca">Segurança</a>
+    <a href="#ongs">Para ONGs</a>
+  </nav>
+
+  <a class="botao botao-pequeno botao-contorno sumir-celular" routerLink="/entrar">Entrar</a>
+  <a class="botao botao-pequeno" routerLink="/entrar">Começar</a>
+</header>
+
+<!-- TOPO DA PÁGINA -->
+<section class="topo">
+  <div class="texto">
+    <span class="selo">● Adoção responsável, do primeiro olhar ao novo lar</span>
+    <h1>Todo pet merece um <em>lar</em> que combine com ele.</h1>
+    <p>
+      Descubra animais de ONGs, abrigos e tutores perto de você, entenda a compatibilidade
+      com a sua rotina e dê o primeiro passo com um <strong>“Quero conhecer”</strong>, sem pressa e sem preço.
+    </p>
+    <div class="botoes-topo">
+      <a class="botao botao-grande" routerLink="/descobrir">Descobrir pets <span class="icone">arrow_forward</span></a>
+      <a class="botao botao-grande botao-claro" routerLink="/responsavel">Quero divulgar um pet</a>
+    </div>
+    <ul class="garantias">
+      <li><span class="icone">send</span> Chat só após o aceite</li>
+      <li><span class="icone">location_on</span> Endereço nunca é público</li>
+      <li><span class="icone">money_off</span> Adoção não é venda</li>
+    </ul>
+  </div>
+
+  <div class="lado-direito">
+    <div class="forma"></div>
+
+    <div class="celular">
+      <span class="gato-em-cima"><app-logo [tamanho]="100" /></span>
+
+      <div class="tela">
+        @for (p of pets; track p.id; let i = $index) {
+          <img [src]="petService.foto(p.fotos[0])" [alt]="p.nome" [class.ativa]="i === indice()" />
+        }
+
+        <div class="info">
+          <h3>{{ pet().nome }}, {{ pet().idade }}</h3>
+          <p>{{ pet().bairro }} · {{ pet().distancia }} · {{ petService.responsavel(pet()).nome }}</p>
+          <div class="chips">
+            @for (c of pet().caracteristicas; track c) {
+              <span>{{ c }}</span>
+            }
+          </div>
+          <button class="botao-tela" [class.enviado]="enviado()" (click)="enviado.set(true)">
+            {{ enviado() ? '✓ Solicitação enviada' : 'Quero conhecer' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flutuante conexao">
+      <img [src]="petService.foto(pets[1].fotos[0], 160)" alt="" />
+      <div>
+        <b>Temos uma conexão!</b>
+        <span>Carla aceitou sua solicitação para conhecer o Thor.</span>
+      </div>
+    </div>
+
+    <div class="flutuante motivos">
+      <b>Por que 92%?</b>
+      <div class="motivo"><i></i>Moradia <em>compatível</em></div>
+      <div class="motivo"><i></i>Outros gatos <em>compatível</em></div>
+      <div class="motivo atencao"><i></i>Energia <em>atenção</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAIXA DE PETS QUE ROLA SOZINHA -->
+<section class="faixa">
+  <div class="faixa-trilho">
+    @for (p of faixa; track $index) {
+      <div class="pilula">
+        <img [src]="petService.foto(p.fotos[0], 120)" alt="" loading="lazy" />
+        <div><b>{{ p.nome }}</b><span>{{ p.especie }} · {{ p.idade }} · {{ p.bairro }}</span></div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section class="secao" id="como-funciona">
+  <span class="etiqueta"><span class="icone pequeno">pets</span> A jornada</span>
+  <h2>Leve como uma rede social por fora. <em>Responsável</em> por dentro.</h2>
+  <p class="subtitulo">A descoberta é rápida e emocional. A adoção, não: cada etapa fica registrada e os dois lados acompanham juntos.</p>
+
+  <ol class="jornada">
+    @for (passo of passos; track passo.titulo; let i = $index) {
+      <li>
+        <span class="numero">0{{ i + 1 }}</span>
+        <span class="icone circulo">{{ passo.icone }}</span>
+        <h3>{{ passo.titulo }}</h3>
+        <p>{{ passo.texto }}</p>
+      </li>
+    }
+  </ol>
+</section>
+
+<!-- O MATCH -->
+<section class="match" id="match">
+  <div class="secao">
+    <span class="etiqueta"><span class="icone pequeno">pets</span> O match da Pet Lar</span>
+    <h2>Não existe “X”. Existe <em>vontade de conhecer</em>.</h2>
+    <p class="subtitulo">Um pet não é um produto para ser descartado com um deslize. Você demonstra interesse, o responsável recebe o que você preencheu e a conexão só acontece quando os dois dizem sim.</p>
+
+    <div class="cartoes-match">
+      <article [class.aceso]="passoMatch() === 0" (mouseenter)="passoMatch.set(0)">
+        <span class="passo">1 · Você</span>
+        <div class="foto-match">
+          <img [src]="petService.foto(pets[1].fotos[0])" alt="Thor" loading="lazy" />
+          <div><b>Thor, 3 anos</b><span>87% compatível</span></div>
+        </div>
+        <span class="botao botao-largo">Quero conhecer</span>
+      </article>
+
+      <article [class.aceso]="passoMatch() === 1" (mouseenter)="passoMatch.set(1)">
+        <span class="passo">2 · Responsável recebe</span>
+        <div class="formulario">
+          <div class="formulario-topo">
+            <span class="letra">M</span>
+            <div><b>Miguel</b><small>São Paulo · verificado</small></div>
+            <span class="porcentagem">87%</span>
+          </div>
+          <dl>
+            <div><dt>Moradia</dt><dd>Apartamento telado</dd></div>
+            <div><dt>Rotina</dt><dd>Até 6h sozinho</dd></div>
+            <div><dt>Outros pets</dt><dd>1 gata sociável</dd></div>
+          </dl>
+          <div class="decisao"><span>Recusar</span><span class="sim">Aceitar</span></div>
+        </div>
+      </article>
+
+      <article [class.aceso]="passoMatch() === 2" (mouseenter)="passoMatch.set(2)">
+        <span class="passo">3 · Conexão</span>
+        <div class="resultado">
+          <div class="par"><span class="letra">C</span><img [src]="petService.foto(pets[1].fotos[0], 200)" alt="" /><span class="letra eu">M</span></div>
+          <b>Temos uma conexão</b>
+          <small>Conversa liberada sobre o Thor</small>
+          <span class="balao">Oi! Adorei suas respostas 😄</span>
+          <span class="balao meu">Vamos marcar um encontro?</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- COMPATIBILIDADE -->
+<section class="secao duas-colunas" id="compatibilidade">
+  <div>
+    <span class="etiqueta"><span class="icone pequeno">pets</span> Compatibilidade explicada</span>
+    <h2>Um número que <em>mostra o porquê</em>.</h2>
+    <p class="subtitulo">Você responde uma vez sobre moradia, rotina, outros animais e experiência. O Pet Lar cruza isso com as necessidades de cada pet.</p>
+    <ul class="legenda">
+      <li><i class="ok"></i><b>Compatível</b> combina com a sua rotina</li>
+      <li><i class="atencao"></i><b>Atenção</b> pede um cuidado extra</li>
+      <li><i class="conversar"></i><b>Conversar</b> vale alinhar com o responsável</li>
+    </ul>
+  </div>
+
+  <div class="cartao cartao-compat">
+    <div class="compat-topo">
+      <img [src]="petService.foto(petService.pets[3].fotos[0], 300)" alt="Bento" loading="lazy" />
+      <div><b>Bento e você</b><small>Cão · 7 anos · Grande</small></div>
+      <span class="nota">78%</span>
+    </div>
+    <div class="linha ok"><span class="icone">home</span><div><b>Moradia</b><small>Se adapta bem ao seu apartamento</small></div></div>
+    <div class="linha ok"><span class="icone">bolt</span><div><b>Energia</b><small>Ritmo calmo como o seu</small></div></div>
+    <div class="linha atencao"><span class="icone">medical_services</span><div><b>Cuidados</b><small>Consultas semestrais pela idade</small></div></div>
+    <div class="linha conversar"><span class="icone">chat_bubble</span><div><b>Outros animais</b><small>Converse sobre a sua gata</small></div></div>
+  </div>
+</section>
+
+<!-- SEGURANÇA -->
+<section class="secao" id="seguranca">
+  <span class="etiqueta"><span class="icone pequeno">pets</span> Segurança e privacidade</span>
+  <h2>Feito para proteger quem adota, quem doa <em>e o pet</em>.</h2>
+
+  <div class="grade-seguranca">
+    <article class="bloco escuro grande">
+      <span class="icone enorme">location_on</span>
+      <h3>Seu endereço nunca é público</h3>
+      <p>Mostramos só o bairro e a distância aproximada. O encontro é combinado entre vocês, de preferência em local público.</p>
+    </article>
+    <article class="bloco">
+      <span class="icone">lock</span>
+      <h3>Chat só depois do aceite</h3>
+      <p>Ninguém recebe mensagem fora do processo.</p>
+    </article>
+    <article class="bloco suave">
+      <span class="icone">verified_user</span>
+      <h3>Perfis e ONGs verificados</h3>
+      <p>Selo só depois de análise. Documentos nunca ficam públicos.</p>
+    </article>
+    <article class="bloco">
+      <span class="icone">money_off</span>
+      <h3>Adoção não é venda</h3>
+      <p>Não existe preço nem pagamento pelo animal.</p>
+    </article>
+    <article class="bloco">
+      <span class="icone">flag</span>
+      <h3>Denúncia e bloqueio</h3>
+      <p>Quem denunciou nunca é revelado.</p>
+    </article>
+    <article class="bloco">
+      <span class="icone">description</span>
+      <h3>Termo de adoção</h3>
+      <p>Compromissos registrados e aceitos pelos dois lados.</p>
+    </article>
+  </div>
+</section>
+
+<!-- PARA ONGs -->
+<section class="secao duas-colunas" id="ongs">
+  <div class="cartao painel">
+    <div class="painel-topo"><b>Área do responsável</b><span class="status aceita">Verificada</span></div>
+    <div class="numeros">
+      <div><b>12</b><span>Pets publicados</span></div>
+      <div class="destaque"><b>5</b><span>Solicitações novas</span></div>
+      <div><b>3</b><span>Em processo</span></div>
+    </div>
+    <div class="candidato"><img class="foto-redonda" [src]="petService.foto('1494790108377-be9c29b29330', 120)" alt="" /><div><b>Ana</b><small>para Thor · hoje</small></div><span>91%</span></div>
+    <div class="candidato"><img class="foto-redonda" [src]="petService.foto('1500648767791-00dcc994a43e', 120)" alt="" /><div><b>João</b><small>para Thor · ontem</small></div><span>84%</span></div>
+  </div>
+
+  <div>
+    <span class="etiqueta"><span class="icone pequeno">pets</span> Para ONGs, abrigos e tutores</span>
+    <h2>Menos mensagens perdidas, <em>mais adoções que dão certo</em>.</h2>
+    <p class="subtitulo">Cadastre o pet em etapas, receba os candidatos com as respostas organizadas e acompanhe cada processo até a entrega.</p>
+    <a class="botao botao-grande botao-escuro" routerLink="/responsavel">Abrir área do responsável</a>
+  </div>
+</section>
+
+<!-- PERGUNTAS FREQUENTES -->
+<section class="secao perguntas">
+  <h2>Perguntas <em>frequentes</em></h2>
+  @for (item of perguntas; track item.pergunta) {
+    <details class="cartao">
+      <summary>{{ item.pergunta }}</summary>
+      <p>{{ item.resposta }}</p>
+    </details>
+  }
+</section>
+
+<!-- CHAMADA FINAL -->
+<section class="chamada">
+  <app-logo [tamanho]="110" />
+  <h2>Alguém está esperando <em>por você</em>.</h2>
+  <p>Comece descobrindo. O resto, a gente acompanha junto.</p>
+  <a class="botao botao-grande botao-escuro" routerLink="/descobrir">Começar a descobrir</a>
+</section>
+
+<!-- RODAPÉ -->
+<footer class="rodape">
+  <app-logo [tamanho]="30" [comNome]="true" />
+  <span>Projeto de TCC · ETEC · Desenvolvimento de Sistemas · 2026</span>
+</footer>

@@ -1,0 +1,94 @@
+<div class="fundo-modal" (click)="fechar.emit()"></div>
+
+<div class="modal lateral">
+  <button class="fechar" (click)="fechar.emit()" aria-label="Fechar"><span class="icone">close</span></button>
+
+  <div class="rolagem">
+    <!-- fotos: role para o lado -->
+    <div class="galeria">
+      @for (codigo of pet().fotos; track codigo) {
+        <img [src]="petService.foto(codigo, 900)" [alt]="pet().nome" />
+      }
+    </div>
+
+    <div class="conteudo">
+      <div class="cabecalho">
+        <div>
+          <h2>{{ pet().nome }}</h2>
+          <p><span class="icone pequeno">location_on</span> {{ pet().bairro }}, {{ pet().cidade }} · {{ pet().distancia }}</p>
+        </div>
+        <app-anel [valor]="pet().compatibilidade" [tamanho]="68" />
+      </div>
+
+      <div class="dados">
+        <div><small>Espécie</small><b>{{ pet().especie }}</b></div>
+        <div><small>Sexo</small><b>{{ pet().sexo }}</b></div>
+        <div><small>Idade</small><b>{{ pet().idade }}</b></div>
+        <div><small>Porte</small><b>{{ pet().porte }}</b></div>
+        <div><small>Raça</small><b>{{ pet().raca }}</b></div>
+        <div><small>Peso</small><b>{{ pet().peso }}</b></div>
+      </div>
+
+      <h4>História</h4>
+      <p class="historia">{{ pet().historia }}</p>
+
+      <h4>Personalidade</h4>
+      <div class="chips">
+        @for (c of pet().caracteristicas; track c) {
+          <span class="chip">{{ c }}</span>
+        }
+      </div>
+
+      <h4>Saúde</h4>
+      <div class="itens">
+        @for (item of pet().saude; track item.nome) {
+          <div>{{ item.nome }} <span [class]="corDoValor(item.valor)">{{ item.valor }}</span></div>
+        }
+      </div>
+
+      <h4>Convivência</h4>
+      <div class="itens">
+        @for (item of pet().convivencia; track item.nome) {
+          <div>{{ item.nome }} <span [class]="corDoValor(item.valor)">{{ item.valor }}</span></div>
+        }
+      </div>
+
+      <h4>Por que combina com você</h4>
+      <app-fatores [fatores]="pet().fatores" />
+
+      <h4>Responsável</h4>
+      <div class="responsavel">
+        <span class="letra">{{ responsavel().nome[0] }}</span>
+        <div>
+          <b>{{ responsavel().nome }} @if (responsavel().verificado) { <span class="icone cheio verificado">verified</span> }</b>
+          <small>{{ responsavel().tipo }} · {{ responsavel().adocoes }} adoções concluídas</small>
+        </div>
+      </div>
+
+      <div class="aviso">
+        <span class="icone">lock</span>
+        O endereço exato fica protegido. Você vê só o bairro e a distância aproximada.
+      </div>
+
+      <div class="links">
+        <button class="botao botao-pequeno botao-claro" (click)="compartilhar()"><span class="icone pequeno">share</span> Compartilhar</button>
+        <button class="botao botao-pequeno botao-claro" (click)="denunciaAberta.set(true)"><span class="icone pequeno">flag</span> Denunciar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-rodape">
+    <button class="botao-icone favoritar" (click)="favoritar()" aria-label="Favoritar">
+      <span class="icone" [class.cheio]="petService.ehFavorito(pet().id)">favorite</span>
+    </button>
+    @if (adocao.jaPediu(pet().id)) {
+      <button class="botao botao-grande" disabled>✓ Você já enviou interesse</button>
+    } @else {
+      <button class="botao botao-grande" (click)="queroConhecer.emit()">Quero conhecer {{ pet().nome }}</button>
+    }
+  </div>
+</div>
+
+@if (denunciaAberta()) {
+  <app-denuncia [alvo]="'o anúncio de ' + pet().nome" (fechar)="denunciaAberta.set(false)" />
+}

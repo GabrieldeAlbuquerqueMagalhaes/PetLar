@@ -1,0 +1,142 @@
+<div class="pagina">
+  <h1 class="pagina-titulo">Solicitações</h1>
+
+  <div class="abas">
+    <button [class.ativa]="aba() === 'ativas'" (click)="aba.set('ativas')">Em andamento</button>
+    <button [class.ativa]="aba() === 'historico'" (click)="aba.set('historico')">Histórico</button>
+  </div>
+
+  @if (!lista().length) {
+    <div class="vazio">
+      <span class="icone">assignment</span>
+      <h3>Nada por aqui</h3>
+      <p>Quando você tocar em “Quero conhecer”, a solicitação aparece aqui.</p>
+      <a class="botao" routerLink="/descobrir" style="margin-top: 16px">Descobrir pets</a>
+    </div>
+  } @else {
+    <div class="duas-partes">
+      <!-- lista da esquerda -->
+      <div class="lista">
+        @for (s of lista(); track s.petId) {
+          <button class="linha" [class.marcada]="s === atual()" (click)="selecionada.set(s.petId)">
+            <img [src]="petService.foto(petService.buscar(s.petId).fotos[0], 160)" alt="" />
+            <div>
+              <b>{{ petService.buscar(s.petId).nome }}</b>
+              <small>{{ petService.responsavel(petService.buscar(s.petId)).nome }} · {{ s.data }}</small>
+              <span class="status" [class]="s.status">{{ nomeDoStatus(s.status) }}</span>
+            </div>
+          </button>
+        }
+      </div>
+
+      <!-- detalhe da direita -->
+      @if (atual(); as s) {
+        <section class="cartao detalhe">
+          <div class="detalhe-topo">
+            <img [src]="petService.foto(petService.buscar(s.petId).fotos[0], 200)" alt="" />
+            <div>
+              <h2>{{ petService.buscar(s.petId).nome }}</h2>
+              <small>{{ petService.responsavel(petService.buscar(s.petId)).nome }} · enviada {{ s.data }}</small>
+            </div>
+            <app-anel [valor]="petService.buscar(s.petId).compatibilidade" [tamanho]="60" />
+          </div>
+
+          @if (s.status === 'recusada') {
+            <div class="vazio">
+              <span class="icone">favorite</span>
+              <h3>Essa conexão não seguiu adiante</h3>
+              <p>Isso não diz nada sobre você ser um bom tutor. Que tal ver outros pets compatíveis?</p>
+              <a class="botao" routerLink="/explorar" style="margin-top: 16px">Ver outros pets</a>
+            </div>
+          } @else {
+            <!-- linha do tempo: etapas feitas, a atual e as que faltam -->
+            <ol class="linha-do-tempo">
+              @for (etapa of etapas; track etapa; let i = $index) {
+                <li [class.feita]="i < s.etapa || s.status === 'concluida'" [class.agora]="i === s.etapa && s.status !== 'concluida'">
+                  <span class="ponto">
+                    @if (i < s.etapa || s.status === 'concluida') { <span class="icone pequeno">check</span> } @else { {{ i + 1 }} }
+                  </span>
+                  <div>
+                    <b>{{ etapa }}</b>
+                    @if (i === s.etapa) { <small>{{ s.proximoPasso }}</small> }
+                  </div>
+                </li>
+              }
+            </ol>
+
+            <!-- o botão muda conforme a etapa em que a adoção está -->
+            <div class="botoes">
+              @if (s.status === 'analise') {
+                <button class="botao" (click)="simularAceite(s.petId)"><span class="icone">auto_awesome</span> Simular aceite (demonstração)</button>
+                <button class="botao botao-claro" (click)="cancelar(s.petId)">Cancelar solicitação</button>
+              }
+              @if (s.status === 'aceita' && s.etapa === 3) {
+                <button class="botao" (click)="abrirConversa(s.petId)"><span class="icone">calendar_month</span> Combinar o encontro no chat</button>
+              }
+              @if (s.status === 'aceita' && s.etapa === 4) {
+                <button class="botao" (click)="confirmarEncontro(s.petId)"><span class="icone">how_to_reg</span> O encontro aconteceu</button>
+                <button class="botao botao-claro" (click)="abrirConversa(s.petId)"><span class="icone">chat_bubble</span> Abrir conversa</button>
+              }
+              @if (s.status === 'aceita' && s.etapa === 5) {
+                <button class="botao" (click)="termoAberto.set(true)"><span class="icone">description</span> Ler e aceitar o termo</button>
+              }
+              @if (s.status === 'concluida') {
+                <p class="concluida"><span class="icone cheio">home</span> {{ petService.buscar(s.petId).nome }} já está no novo lar!</p>
+              }
+            </div>
+          }
+        </section>
+      }
+    </div>
+  }
+</div>
+
+<!-- JANELA: TERMO DE ADOÇÃO -->
+@if (termoAberto() && atual(); as s) {
+  <div class="fundo-modal" (click)="termoAberto.set(false)"></div>
+  <div class="modal">
+    <div class="modal-topo">
+      <h2>Termo de adoção</h2>
+      <button class="botao-icone" (click)="termoAberto.set(false)" aria-label="Fechar"><span class="icone">close</span></button>
+    </div>
+    <div class="modal-corpo">
+      <p class="termo-intro">
+        Eu, <b>Miguel</b>, me comprometo a cuidar de <b>{{ petService.buscar(s.petId).nome }}</b>,
+        recebido de <b>{{ petService.responsavel(petService.buscar(s.petId)).nome }}</b>, e aceito estes compromissos:
+      </p>
+      <ol class="compromissos">
+        @for (c of compromissos; track c) { <li>{{ c }}</li> }
+      </ol>
+      <label class="declaracao">
+        <input type="checkbox" [checked]="concordoTermo()" (change)="concordoTermo.set(!concordoTermo())" />
+        Li e concordo com o termo. Sou maior de idade.
+      </label>
+    </div>
+    <div class="modal-rodape">
+      <button class="botao botao-claro" (click)="termoAberto.set(false)">Agora não</button>
+      <button class="botao" [disabled]="!concordoTermo()" (click)="aceitarTermo(s.petId)">Aceitar termo</button>
+    </div>
+  </div>
+}
+
+<!-- COMEMORAÇÃO: CONEXÃO -->
+@if (conexaoAberta() && atual(); as s) {
+  <app-conexao
+    [foto2]="petService.foto(petService.buscar(s.petId).fotos[0], 300)"
+    [texto]="petService.responsavel(petService.buscar(s.petId)).nome + ' aceitou sua solicitação. Agora vocês podem conversar e combinar um encontro.'"
+    (fechar)="conexaoAberta.set(false)"
+    (continuar)="irParaConversa(conversaCriada)" />
+}
+
+<!-- COMEMORAÇÃO: NOVO LAR -->
+@if (novoLarPetId()) {
+  <app-conexao
+    etiqueta="Adoção concluída"
+    titulo="Bem-vindo ao novo lar!"
+    [foto2]="petService.foto(petService.buscar(novoLarPetId()).fotos[0], 300)"
+    [texto]="petService.buscar(novoLarPetId()).nome + ' encontrou uma família. O termo fica guardado no seu histórico.'"
+    textoBotao="Ver histórico"
+    iconeBotao="history"
+    (fechar)="novoLarPetId.set('')"
+    (continuar)="verHistorico()" />
+}

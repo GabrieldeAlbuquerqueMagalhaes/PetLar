@@ -1,0 +1,30 @@
+<div class="tela">
+  @for (posicao of patinhas; track posicao; let i = $index) {
+    <span class="icone cheio patinha" [style.left.%]="posicao" [style.animation-delay.s]="i * 0.4">pets</span>
+  }
+
+  <div class="centro">
+    <app-logo [tamanho]="80" />
+
+    <div class="par">
+      @if (foto1()) {
+        <img [src]="foto1()" alt="" />
+      } @else {
+        <span class="eu">M</span>
+      }
+      <span class="coracao"><span class="icone cheio">favorite</span></span>
+      <img [src]="foto2()" alt="" />
+    </div>
+
+    <small>{{ etiqueta() }}</small>
+    <h1>{{ titulo() }}</h1>
+    <p>{{ texto() }}</p>
+
+    <div class="botoes">
+      <button class="botao botao-grande transparente" (click)="fechar.emit()">Agora não</button>
+      <button class="botao botao-grande botao-escuro" (click)="continuar.emit()">
+        <span class="icone">{{ iconeBotao() }}</span> {{ textoBotao() }}
+      </button>
+    </div>
+  </div>
+</div>

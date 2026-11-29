@@ -1,0 +1,43 @@
+<div class="pagina">
+  <h1 class="pagina-titulo">Explorar</h1>
+
+  <label class="busca">
+    <span class="icone">search</span>
+    <input #campo type="search" placeholder="Buscar por nome, espécie, bairro..." [value]="busca()" (input)="busca.set(campo.value)" />
+  </label>
+
+  <div class="filtros">
+    @for (f of filtros; track f.id) {
+      <button [class.ativo]="filtro() === f.id" (click)="filtro.set(f.id)">{{ f.nome }}</button>
+    }
+  </div>
+
+  @if (resultados().length) {
+    <div class="linha-ordem">
+      <p class="quantidade">{{ resultados().length }} pets encontrados</p>
+      <select #campoOrdem class="ordem" (change)="ordem.set(campoOrdem.value)">
+        <option value="compatibilidade">Mais compatíveis</option>
+        <option value="perto">Mais perto</option>
+      </select>
+    </div>
+    <div class="grade">
+      @for (pet of resultados(); track pet.id) {
+        <app-card-pet [pet]="pet" (abrir)="petAberto.set(pet)" />
+      }
+    </div>
+  } @else {
+    <div class="vazio">
+      <span class="icone">search_off</span>
+      <h3>Nenhum pet com esses critérios</h3>
+      <p>Tente outra palavra ou limpe os filtros.</p>
+      <button class="botao botao-claro" (click)="limpar()" style="margin-top: 16px">Limpar filtros</button>
+    </div>
+  }
+</div>
+
+@if (petAberto(); as pet) {
+  <app-perfil-pet [pet]="pet" (fechar)="petAberto.set(null)" (queroConhecer)="queroConhecer(pet)" />
+}
+@if (petQueroConhecer(); as pet) {
+  <app-quero-conhecer [pet]="pet" (fechar)="petQueroConhecer.set(null)" />
+}

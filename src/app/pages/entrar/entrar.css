@@ -1,0 +1,41 @@
+.tela { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+
+/* ---------- lado da marca ---------- */
+.marca {
+  position: relative;
+  display: grid; place-content: center; justify-items: center; gap: 22px;
+  padding: 40px; text-align: center;
+  background: #63cfc8;
+}
+.marca h1 { font-size: clamp(36px, 4vw, 56px); max-width: 10ch; }
+.marca h1 em { font-style: normal; color: var(--creme); }
+.marca p { max-width: 340px; font-size: 17px; color: rgba(16, 36, 43, .8); }
+.voltar { position: absolute; top: 24px; left: 24px; display: flex; align-items: center; gap: 6px; font-weight: 700; }
+
+/* ---------- lado do formulário ---------- */
+.lado-form { display: grid; place-items: center; padding: 40px 24px; }
+.formulario { width: min(420px, 100%); padding: 28px; }
+.formulario h2 { font-size: 26px; margin: 20px 0 18px; }
+
+.abas { display: flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--superficie-2); }
+.abas button { flex: 1; height: 38px; border: 0; border-radius: 9px; background: none; font-weight: 700; color: var(--texto-2); }
+.abas button.ativa { background: var(--superficie); color: var(--texto); box-shadow: 0 1px 4px rgba(16, 36, 43, .1); }
+
+.senha { position: relative; }
+.senha .botao-icone { position: absolute; right: 2px; top: 50%; translate: 0 -50%; color: var(--texto-3); }
+
+.termos { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; font-size: 13.5px; color: var(--texto-2); cursor: pointer; }
+.termos input { width: 18px; height: 18px; accent-color: var(--turquesa-texto); flex: none; margin: 1px 0 0; }
+
+.erro { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; color: #b93b33; font-size: 14px; font-weight: 600; }
+
+.esqueci { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--destaque); font-weight: 700; }
+
+/* no celular, a parte da marca fica pequena em cima */
+@media (max-width: 760px) {
+  .tela { grid-template-columns: 1fr; }
+  .marca { padding: 70px 24px 30px; gap: 12px; }
+  .marca app-logo { display: none; }
+  .marca h1 { font-size: 34px; }
+  .lado-form { padding: 20px 16px 40px; place-items: start center; }
+}

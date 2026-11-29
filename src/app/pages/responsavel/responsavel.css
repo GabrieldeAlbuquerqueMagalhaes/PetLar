@@ -1,0 +1,51 @@
+.cabecalho { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+
+.numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.numeros .cartao { padding: 20px; }
+.numeros b { display: block; font-family: var(--fonte-titulo); font-size: 40px; line-height: 1; }
+.numeros span { font-size: 13.5px; color: var(--texto-2); }
+.numeros .escuro { background: var(--tinta); color: #fff; box-shadow: none; }
+.numeros .escuro span { color: #93e3de; }
+
+.candidato {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; padding: 14px 18px 14px 14px; margin-bottom: 8px;
+  border: 0; text-align: left;
+  transition: box-shadow .2s;
+}
+button.candidato:hover { box-shadow: 0 0 0 1.5px var(--turquesa); }
+.candidato .foto-redonda { width: 52px; height: 52px; }
+.quem { flex: 1; }
+.quem small { display: block; color: var(--texto-3); font-size: 13px; }
+.para { font-size: 13.5px; color: var(--texto-2); }
+.para b { color: var(--destaque); }
+
+.meus-pets { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.meu-pet { display: flex; align-items: center; gap: 14px; padding: 12px; }
+.meu-pet img { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; }
+.meu-pet small { display: block; color: var(--texto-3); margin-bottom: 6px; }
+.sem-foto { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: var(--turquesa-suave); color: var(--destaque); }
+
+/* modal do candidato */
+.foto-redonda.grande { width: 64px; height: 64px; }
+.nome-candidato { flex: 1; }
+.nome-candidato small { color: var(--texto-3); }
+.interesse { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: var(--superficie-2); }
+.interesse img { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; }
+.interesse small { display: block; color: var(--texto-3); }
+h4 { font-size: 15px; margin: 20px 0 8px; }
+.mensagem { padding: 12px 14px; border-radius: 18px 18px 18px 6px; box-shadow: inset 0 0 0 1px var(--linha); color: var(--texto-2); }
+.respostas { margin: 0; }
+.respostas div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--linha); font-size: 14px; }
+.respostas dt { color: var(--texto-3); }
+.respostas dd { margin: 0; font-weight: 600; }
+.ponto { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
+.ponto .icone { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; }
+.bom .icone { background: rgba(25, 191, 183, .16); color: var(--destaque); }
+.atencao .icone { background: rgba(242, 177, 63, .2); color: #7f5205; }
+.aviso { margin-top: 18px; }
+
+@media (max-width: 900px) {
+  .numeros { grid-template-columns: 1fr 1fr; }
+  .para { display: none; }
+}
