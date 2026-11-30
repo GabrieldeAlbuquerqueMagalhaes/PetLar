@@ -1,3 +1,4 @@
+@if (petService.carregando()) { <div class="pagina" role="status">Carregando pets…</div> } @else if (petService.erro()) { <div class="pagina" role="alert">{{ petService.erro() }}</div> } @else if (petService.pets.length) {
 <div class="descobrir">
   <section class="palco" (touchstart)="comecouToque($event)" (touchend)="terminouToque($event)">
     <!-- as fotos do pet: a do centro grande, as vizinhas menores dos lados -->
@@ -24,7 +25,6 @@
         </div>
 
         <div class="dados-pet" (click)="$event.stopPropagation()">
-          <span class="compat">{{ pet().compatibilidade }}% compatível com sua rotina</span>
           <h2>{{ pet().nome }} <small>{{ pet().idade }}</small></h2>
           <p><span class="icone pequeno">location_on</span> {{ pet().bairro }} · {{ pet().distancia }} · {{ responsavel().nome }}</p>
           <div class="chips">
@@ -51,20 +51,7 @@
 
   <!-- painel da direita: por que combina -->
   <aside class="lateral">
-    <div class="topo-lateral">
-      <app-anel [valor]="pet().compatibilidade" [tamanho]="72" />
-      <div>
-        <h3>{{ pet().compatibilidade >= 90 ? 'Muito compatível' : 'Compatível' }}</h3>
-        <small>Por que {{ pet().nome }} combina com você</small>
-      </div>
-    </div>
-    <app-fatores [fatores]="pet().fatores" />
-    <button class="botao botao-claro botao-largo" (click)="perfilAberto.set(true)">Ver perfil completo</button>
-    <div class="aviso">
-      <span class="icone">info</span>
-      A compatibilidade é uma indicação baseada no seu questionário. Ela ajuda, mas não substitui conversa e encontro.
-    </div>
-    <p class="dica">Dica: use as setas do teclado ↑ ↓ ← →</p>
+    <h3>Conheça {{ pet().nome }}</h3><p>{{ pet().historia }}</p><button class="botao botao-claro botao-largo" (click)="perfilAberto.set(true)">Ver perfil completo</button>    <p class="dica">Dica: use as setas do teclado ↑ ↓ ← →</p>
   </aside>
 </div>
 
@@ -75,5 +62,7 @@
   <app-quero-conhecer [pet]="pet()" (fechar)="queroConhecerAberto.set(false)" />
 }
 @if (denunciaAberta()) {
-  <app-denuncia [alvo]="'o anúncio de ' + pet().nome" (fechar)="denunciaAberta.set(false)" />
+  <app-denuncia [targetUserId]="pet().responsavelId" [petId]="pet().id" [alvo]="'o anúncio de ' + pet().nome" (fechar)="denunciaAberta.set(false)" />
 }
+
+} @else { <div class="pagina"><h2>Nenhum pet disponível no momento</h2></div> }

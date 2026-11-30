@@ -12,7 +12,7 @@ import { QueroConhecer } from '../../shared/quero-conhecer/quero-conhecer';
 // Início do app: um resumo do que importa agora.
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Anel, CardPet, PerfilPet, QueroConhecer],
+  imports: [RouterLink, CardPet, PerfilPet, QueroConhecer],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
@@ -27,7 +27,7 @@ export class Home {
   saudacao = this.hora < 12 ? 'Bom dia' : this.hora < 18 ? 'Boa tarde' : 'Boa noite';
 
   // os 4 pets mais compatíveis
-  recomendados = [...this.petService.pets].sort((a, b) => b.compatibilidade - a.compatibilidade).slice(0, 4);
+  recomendados = computed(() => this.petService.pets.slice(0, 4));
 
   // a solicitação mais adiantada que ainda está em andamento
   emAndamento = computed(() =>

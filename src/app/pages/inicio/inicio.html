@@ -3,10 +3,10 @@
   <app-logo [tamanho]="34" [comNome]="true" />
 
   <nav class="links">
-    <a href="#como-funciona">Como funciona</a>
-    <a href="#match">O match</a>
-    <a href="#seguranca">Segurança</a>
-    <a href="#ongs">Para ONGs</a>
+    <a href="" (click)="$event.preventDefault(); irPara('como-funciona')">Como funciona</a>
+    <a href="" (click)="$event.preventDefault(); irPara('match')">O match</a>
+    <a href="" (click)="$event.preventDefault(); irPara('seguranca')">Segurança</a>
+    <a href="" (click)="$event.preventDefault(); irPara('ongs')">Para ONGs</a>
   </nav>
 
   <a class="botao botao-pequeno botao-contorno sumir-celular" routerLink="/entrar">Entrar</a>
@@ -27,13 +27,13 @@
       <a class="botao botao-grande botao-claro" routerLink="/responsavel">Quero divulgar um pet</a>
     </div>
     <ul class="garantias">
-      <li><span class="icone">send</span> Chat só após o aceite</li>
-      <li><span class="icone">location_on</span> Endereço nunca é público</li>
+      <li><span class="icone">send</span> Converse com o responsável</li>
+      <li><span class="icone">location_on</span> CPF não aparece no perfil</li>
       <li><span class="icone">money_off</span> Adoção não é venda</li>
     </ul>
   </div>
 
-  <div class="lado-direito">
+  <div class="lado-direito"><p class="etiqueta">Prévia ilustrativa · pets e situações de exemplo</p>
     <div class="forma"></div>
 
     <div class="celular">
@@ -53,7 +53,7 @@
             }
           </div>
           <button class="botao-tela" [class.enviado]="enviado()" (click)="enviado.set(true)">
-            {{ enviado() ? '✓ Solicitação enviada' : 'Quero conhecer' }}
+            {{ enviado() ? '✓ Exemplo de interação' : 'Quero conhecer' }}
           </button>
         </div>
       </div>
@@ -128,7 +128,7 @@
         <div class="formulario">
           <div class="formulario-topo">
             <span class="letra">M</span>
-            <div><b>Miguel</b><small>São Paulo · verificado</small></div>
+            <div><b>Miguel</b><small>São Paulo · exemplo</small></div>
             <span class="porcentagem">87%</span>
           </div>
           <dl>
@@ -169,7 +169,7 @@
 
   <div class="cartao cartao-compat">
     <div class="compat-topo">
-      <img [src]="petService.foto(petService.pets[3].fotos[0], 300)" alt="Bento" loading="lazy" />
+      <img [src]="petService.foto(pets[3].fotos[0], 300)" alt="Bento" loading="lazy" />
       <div><b>Bento e você</b><small>Cão · 7 anos · Grande</small></div>
       <span class="nota">78%</span>
     </div>
@@ -188,18 +188,18 @@
   <div class="grade-seguranca">
     <article class="bloco escuro grande">
       <span class="icone enorme">location_on</span>
-      <h3>Seu endereço nunca é público</h3>
-      <p>Mostramos só o bairro e a distância aproximada. O encontro é combinado entre vocês, de preferência em local público.</p>
+      <h3>Escolha o que publicar</h3>
+      <p>Informe apenas a localização que deseja exibir no anúncio. Combine os encontros com o responsável.</p>
     </article>
     <article class="bloco">
       <span class="icone">lock</span>
-      <h3>Chat só depois do aceite</h3>
-      <p>Ninguém recebe mensagem fora do processo.</p>
+      <h3>Conversas entre contas</h3>
+      <p>Para iniciar uma conversa de adoção, complete a identificação da conta.</p>
     </article>
     <article class="bloco suave">
       <span class="icone">verified_user</span>
-      <h3>Perfis e ONGs verificados</h3>
-      <p>Selo só depois de análise. Documentos nunca ficam públicos.</p>
+      <h3>Identificação privada</h3>
+      <p>CPF informado não é verificação de identidade. Ele não é exibido nos perfis.</p>
     </article>
     <article class="bloco">
       <span class="icone">money_off</span>
@@ -208,13 +208,13 @@
     </article>
     <article class="bloco">
       <span class="icone">flag</span>
-      <h3>Denúncia e bloqueio</h3>
-      <p>Quem denunciou nunca é revelado.</p>
+      <h3>Denúncias privadas</h3>
+      <p>Os relatos ficam disponíveis apenas para o autor e a administração autorizada.</p>
     </article>
     <article class="bloco">
       <span class="icone">description</span>
       <h3>Termo de adoção</h3>
-      <p>Compromissos registrados e aceitos pelos dois lados.</p>
+      <p>Compromisso da conta registrado com data e versão do termo.</p>
     </article>
   </div>
 </section>
@@ -222,7 +222,7 @@
 <!-- PARA ONGs -->
 <section class="secao duas-colunas" id="ongs">
   <div class="cartao painel">
-    <div class="painel-topo"><b>Área do responsável</b><span class="status aceita">Verificada</span></div>
+    <div class="painel-topo"><b>Área do responsável</b><span class="status aceita">Exemplo</span></div>
     <div class="numeros">
       <div><b>12</b><span>Pets publicados</span></div>
       <div class="destaque"><b>5</b><span>Solicitações novas</span></div>

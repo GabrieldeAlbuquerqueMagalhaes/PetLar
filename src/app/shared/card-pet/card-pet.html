@@ -1,7 +1,6 @@
 <article class="card" (click)="abrir.emit()">
   <div class="foto">
     <img [src]="petService.foto(pet().fotos[0], 500)" [alt]="pet().nome" loading="lazy" />
-    <span class="compat">{{ pet().compatibilidade }}% compatível</span>
     <button class="favorito" (click)="favoritar($event)" [attr.aria-label]="'Favoritar ' + pet().nome">
       <span class="icone" [class.cheio]="petService.ehFavorito(pet().id)">favorite</span>
     </button>

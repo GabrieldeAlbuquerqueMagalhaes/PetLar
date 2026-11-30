@@ -16,7 +16,7 @@
     <button class="item" (click)="abrirNotificacoes()">
       <span class="icone">notifications</span>
       <span class="nome">Notificações</span>
-      @if (!notificacoesLidas()) { <span class="contador">{{ notificacoes.length }}</span> }
+      @if (!notificacoesLidas() && notificacoes().length > 0) { <span class="contador">{{ notificacoes().length }}</span> }
     </button>
   </nav>
 
@@ -40,7 +40,7 @@
     <a class="botao-icone" routerLink="/favoritos" aria-label="Favoritos"><span class="icone">favorite</span></a>
     <button class="botao-icone sino" (click)="abrirNotificacoes()" aria-label="Notificações">
       <span class="icone">notifications</span>
-      @if (!notificacoesLidas()) { <i class="ponto"></i> }
+      @if (!notificacoesLidas() && notificacoes().length > 0) { <i class="ponto"></i> }
     </button>
   </div>
 </header>
@@ -70,7 +70,7 @@
       <button class="botao-icone" (click)="notificacoesAbertas.set(false)" aria-label="Fechar"><span class="icone">close</span></button>
     </div>
     <div class="modal-corpo">
-      @for (n of notificacoes; track n.titulo) {
+      @for (n of notificacoes(); track n.titulo) {
         <div class="notificacao">
           <span class="icone">{{ n.icone }}</span>
           <div>

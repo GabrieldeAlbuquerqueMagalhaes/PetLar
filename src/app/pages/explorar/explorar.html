@@ -16,8 +16,7 @@
     <div class="linha-ordem">
       <p class="quantidade">{{ resultados().length }} pets encontrados</p>
       <select #campoOrdem class="ordem" (change)="ordem.set(campoOrdem.value)">
-        <option value="compatibilidade">Mais compatíveis</option>
-        <option value="perto">Mais perto</option>
+        <option value="compatibilidade">Nome do pet</option>
       </select>
     </div>
     <div class="grade">

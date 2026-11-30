@@ -1,0 +1,102 @@
+const { chromium } = require('@playwright/test');
+const { initializeTestEnvironment } = require('@firebase/rules-unit-testing');
+const { doc, setDoc, getDocs, collection, Timestamp } = require('firebase/firestore');
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+
+(async()=>{
+ const env=await initializeTestEnvironment({projectId:'demo-petlar-tests',firestore:{host:'127.0.0.1',port:18080,rules:fs.readFileSync('firestore.rules','utf8')}});
+ await env.clearFirestore();
+ await fetch('http://127.0.0.1:19099/emulator/v1/projects/demo-petlar-tests/accounts',{method:'DELETE'});
+ const signup=await fetch('http://127.0.0.1:19099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'owner@example.test',password:'test-password-123',returnSecureToken:true})});
+ const owner=await signup.json();assert(owner.localId,'Seed auth account');
+ await env.withSecurityRulesDisabled(async ctx=>{
+  const db=ctx.firestore();const uid=owner.localId;
+  await setDoc(doc(db,'users',uid),{name:'Responsável de teste',photoUrl:'',city:'São Paulo',favoritePetIds:[]});
+  await setDoc(doc(db,'publicProfiles',uid),{name:'Responsável de teste',photoUrl:''});
+  await setDoc(doc(db,'privateIdentities',uid),{userId:uid,cpf:'12345678909',fullName:'Responsável de teste'});
+  await setDoc(doc(db,'pets','pet-shared'),{ownerId:uid,ownerName:'Responsável de teste',name:'Luna de teste',species:'Gato',breed:'SRD',age:'2 anos',gender:'Fêmea',location:'São Paulo',latitude:null,longitude:null,description:'Anúncio de teste do aplicativo.',imageUrl:'',isOrganization:true,isAdopted:false});
+ });
+ const executablePath=process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+ const browser=await chromium.launch({executablePath,headless:true});
+ const page=await browser.newPage({viewport:{width:1280,height:900}});const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ page.on('console',msg=>{if(msg.type()==='warning'||msg.type()==='error')console.log('Browser:',msg.text());});
+ await page.route(/https:\/\/(identitytoolkit|securetoken|firestore)\.googleapis\.com\//,route=>{
+   errors.push('Teste tentou acessar serviço de produção: '+new URL(route.request().url()).hostname);
+   return route.abort();
+ });
+ const output=path.resolve('test-artifacts');fs.mkdirSync(output,{recursive:true});
+ try{
+  await page.goto('http://127.0.0.1:4200/?emulators=1#/');
+  await page.getByRole('heading',{name:/Todo pet merece/}).waitFor();
+  await page.goto('http://127.0.0.1:4200/?emulators=1#/entrar');
+  await page.getByRole('button',{name:'Continuar com Google'}).waitFor();
+  await page.screenshot({path:path.join(output,'login.png'),fullPage:true});
+  await page.getByRole('button',{name:'Criar conta',exact:true}).first().click();
+  await page.getByPlaceholder('Seu nome').fill('Pessoa Web de Teste');
+  await page.getByPlaceholder('voce@email.com').fill('web@example.test');
+  await page.getByPlaceholder('Mínimo de 6 caracteres').fill('test-password-123');
+  await page.getByRole('button',{name:'Criar conta',exact:true}).last().click();
+  await page.waitForURL('**#/termo');
+  await page.getByText('Nome da conta:',{exact:false}).waitFor();
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button',{name:'Aceitar e continuar'}).click();
+  await page.getByText('Aceite registrado.',{exact:true}).waitFor();
+  await page.getByRole('link',{name:'Continuar para o app'}).click();
+  await page.waitForURL('**#/identificacao');
+  await page.getByRole('button',{name:'Continuar sem CPF'}).click();
+  await page.waitForURL('**#/inicio');
+  await page.getByRole('heading',{name:'Luna de teste'}).waitFor();
+  await page.goto('http://127.0.0.1:4200/?emulators=1#/identificacao');
+  await page.getByRole('textbox',{name:'CPF',exact:true}).fill('12345678909');
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button',{name:'Salvar identificação'}).click();
+  await page.waitForURL('**#/inicio');
+  await page.getByRole('heading',{name:'Luna de teste'}).click();
+  await page.getByRole('button',{name:'Quero conhecer Luna de teste'}).click();
+  await page.getByRole('button',{name:'Conversar',exact:true}).click();
+  await page.waitForURL('**#/mensagens');
+  await page.getByPlaceholder('Escreva uma mensagem...').fill('Mensagem real no emulador');
+  await page.getByRole('button',{name:'Enviar',exact:true}).click();
+  await page.locator('.balao').filter({hasText:'Mensagem real no emulador'}).waitFor();
+  await page.reload();
+  await page.locator('.balao').filter({hasText:'Mensagem real no emulador'}).waitFor();
+  await page.goto('http://127.0.0.1:4200/?emulators=1#/perfil/'+owner.localId);
+  await page.getByRole('button',{name:'Denunciar perfil'}).click();
+  await page.getByRole('combobox',{name:'Motivo'}).selectOption('Maus-tratos');
+  await page.getByRole('textbox',{name:'Descreva o ocorrido'}).fill('Relato fictício usado apenas para validar a integração.');
+  await page.getByRole('button',{name:'Enviar denúncia'}).click();
+  await page.getByRole('heading',{name:'Denúncia registrada'}).waitFor();
+  await page.getByRole('button',{name:'Fechar',exact:true}).last().click();
+  await page.goto('http://127.0.0.1:4200/?emulators=1#/perfil');
+  await page.route('https://api.cloudinary.com/**',async route=>{
+    assert(route.request().postData().includes('petlar_fotos'));
+    await route.fulfill({json:{secure_url:'https://res.cloudinary.com/v0vzfsoo/image/upload/test-fixture.png'}});
+  });
+  await page.locator('input[type=file]').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jF9sAAAAASUVORK5CYII=','base64')});
+  await page.getByText('Foto carregada.',{exact:false}).waitFor();
+  await page.getByRole('button',{name:'Salvar perfil',exact:true}).click();
+  await page.getByText('Perfil salvo no site e no aplicativo.',{exact:true}).waitFor();
+  await page.goto('http://127.0.0.1:4200/?emulators=1#/cadastrar-pet');
+  await page.getByPlaceholder('Ex.: Caramelo').fill('Pet cadastrado na web');
+  await page.getByPlaceholder('Bairro ou cidade').fill('São Paulo');
+  for(let i=0;i<4;i++) await page.getByRole('button',{name:'Continuar',exact:true}).click();
+  await page.getByRole('button',{name:'Publicar pet'}).click();
+  await page.getByRole('heading',{name:'Pet publicado!'}).waitFor();
+  await page.goto('http://127.0.0.1:4200/?emulators=1#/descobrir');
+  await page.getByRole('button',{name:'Detalhes',exact:true}).waitFor();
+  await page.screenshot({path:path.join(output,'feed.png'),fullPage:true});
+  await env.withSecurityRulesDisabled(async ctx=>{
+    const db=ctx.firestore();const users=await getDocs(collection(db,'users'));
+    const user=users.docs.find(d=>d.data().name==='Pessoa Web de Teste');assert(user);
+    assert.equal(user.data().photoUrl,'https://res.cloudinary.com/v0vzfsoo/image/upload/test-fixture.png');
+    const rooms=await getDocs(collection(db,'conversations'));assert.equal(rooms.size,1);
+    const messages=await getDocs(collection(db,'conversations',rooms.docs[0].id,'messages'));assert.equal(messages.size,1);
+    const reports=await getDocs(collection(db,'reports'));assert.equal(reports.size,1);assert.equal(reports.docs[0].data().targetUserId,owner.localId);
+    const pets=await getDocs(collection(db,'pets'));assert(pets.docs.some(d=>d.data().name==='Pet cadastrado na web' && d.data().ownerId===user.id));
+  });
+  assert.deepEqual(errors,[]);console.log('PASS: cadastro, termo, CPF opcional, foto, publicação, conversa persistente e denúncia privada.');
+ }catch(error){await page.screenshot({path:path.join(output,'failure.png'),fullPage:true});console.error('UI:',await page.locator('body').innerText());throw error;}
+ finally{await browser.close();await env.cleanup();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

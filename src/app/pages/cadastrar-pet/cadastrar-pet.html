@@ -1,5 +1,5 @@
 <div class="pagina">
-  <h1 class="pagina-titulo">Cadastrar pet</h1>
+  <h1 class="pagina-titulo">Cadastrar pet</h1><p>Para publicar, complete seu <a routerLink="/identificacao">CPF e identificação</a>.</p>
 
   @if (!enviado()) {
     <!-- indicador de etapas -->
@@ -15,9 +15,12 @@
           <h2>Informações básicas</h2>
           <label class="campo">
             <span>Nome do pet</span>
-            <input #campoNome class="entrada" placeholder="Ex.: Caramelo" [value]="nome()" (input)="nome.set(campoNome.value)" />
+            <input #campoNome class="entrada" maxlength="80" placeholder="Ex.: Caramelo" [value]="nome()" (input)="nome.set(campoNome.value)" />
           </label>
-          <div class="campo">
+          <label class="campo"><span>Localização</span><input class="entrada" #localInput maxlength="120" [value]="local()" (input)="local.set(localInput.value)" placeholder="Bairro ou cidade"></label>
+          <label class="campo"><span>Raça</span><input class="entrada" #racaInput [value]="raca()" (input)="raca.set(racaInput.value)"></label>
+          <label class="campo"><span>Idade</span><input class="entrada" #idadeInput [value]="idade()" (input)="idade.set(idadeInput.value)" placeholder="Ex.: 2 anos"></label>
+          <label class="campo"><span><input type="checkbox" [checked]="ong()" (change)="ong.set(!ong())"> Pet de uma ONG</span></label>          <div class="campo">
             <span>Espécie</span>
             <div class="opcoes">
               @for (o of ['Cão', 'Gato', 'Outro']; track o) {
@@ -45,13 +48,10 @@
 
         @case (1) {
           <h2>Fotos</h2>
-          <p class="explica">Coloque pelo menos 3 fotos. A primeira é a que aparece no feed.</p>
-          <div class="fotos">
-            <div class="foto"><span class="icone">photo_camera</span>Foto principal</div>
-            <div class="foto"><span class="icone">add_photo_alternate</span>Adicionar</div>
-            <div class="foto"><span class="icone">add_photo_alternate</span>Adicionar</div>
-          </div>
-          <div class="aviso"><span class="icone">wb_sunny</span> Use luz natural, fotografe na altura dos olhos do pet e evite filtros.</div>
+          <p class="explica">Escolha até 5 fotos JPG, PNG ou WebP, de até 5 MB cada. A primeira aparece no aplicativo.</p>
+          <input type="file" accept="image/jpeg,image/png,image/webp" [disabled]="ocupado() || fotos().length >= 5" (change)="selecionar($event)">
+          @if (ocupado()) { <p role="status">Enviando foto…</p> }
+          <div class="fotos">@for (url of fotos(); track url) { <img [src]="url" alt="Foto do pet" style="width:110px;height:110px;object-fit:contain"> }</div>          <div class="aviso"><span class="icone">wb_sunny</span> Use luz natural, fotografe na altura dos olhos do pet e evite filtros.</div>
         }
 
         @case (2) {
@@ -79,7 +79,7 @@
           </div>
           <label class="campo" style="margin-top: 18px">
             <span>Conte a história dele</span>
-            <textarea class="entrada" placeholder="Como foi o resgate? Como é a rotina hoje? Do que mais gosta?"></textarea>
+            <textarea #historiaInput maxlength="2000" [value]="historia()" (input)="historia.set(historiaInput.value)" class="entrada" placeholder="Como foi o resgate? Como é a rotina hoje? Do que mais gosta?"></textarea>
           </label>
         }
 
@@ -96,23 +96,23 @@
               </div>
             </div>
           </div>
-          <div class="aviso"><span class="icone">shield</span> O anúncio passa por uma análise antes de aparecer para os adotantes.</div>
+          <div class="aviso"><span class="icone">shield</span> Confira as informações. O anúncio será publicado na mesma lista do aplicativo.</div>
         }
       }
 
-      <div class="rodape-form">
+      @if (erro()) { <p role="alert">{{ erro() }}</p> }<div class="rodape-form">
         @if (etapa() > 0) {
           <button class="botao botao-claro" (click)="voltar()">Voltar</button>
         }
         <!-- na primeira etapa, só deixa continuar depois de escrever o nome -->
-        <button class="botao" [disabled]="etapa() === 0 && !nome()" (click)="avancar()">{{ etapa() === etapas.length - 1 ? 'Enviar para análise' : 'Continuar' }}</button>
+        <button class="botao" [disabled]="ocupado()" (click)="avancar()">{{ etapa() === etapas.length - 1 ? 'Publicar pet' : 'Continuar' }}</button>
       </div>
     </section>
   } @else {
     <section class="cartao enviado">
       <span class="icone cheio">check_circle</span>
-      <h2>Enviado para análise!</h2>
-      <p>{{ nome() }} vai ser revisado e você recebe uma notificação quando ele for publicado. Enquanto isso, ele aparece em “Meus pets”.</p>
+      <h2>Pet publicado!</h2>
+      <p>{{ nome() }} já está disponível no site e no aplicativo.</p>
       <a class="botao" routerLink="/responsavel">Ver em “Meus pets”</a>
     </section>
   }

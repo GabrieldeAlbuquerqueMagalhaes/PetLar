@@ -39,21 +39,16 @@
         </div>
       </label>
 
-      @if (modo() === 'criar') {
-        <label class="termos">
-          <input type="checkbox" [checked]="aceitouTermos()" (change)="aceitouTermos.set(!aceitouTermos())" />
-          Li e aceito os Termos de uso e a Política de privacidade (LGPD).
-        </label>
-      }
-
+      <p>Depois de entrar, você poderá ler e aceitar o termo de responsabilidade.</p>
       @if (erro()) {
         <p class="erro"><span class="icone pequeno">error</span> {{ erro() }}</p>
       }
 
-      <button class="botao botao-grande botao-largo" (click)="enviar()">
+      <button class="botao botao-grande botao-largo" [disabled]="ocupado()" (click)="enviar()">
         {{ modo() === 'entrar' ? 'Entrar' : 'Criar conta' }}
       </button>
 
+      <button class="botao botao-claro botao-largo" style="margin-top:12px" [disabled]="ocupado()" (click)="google()">Continuar com Google</button>
       @if (modo() === 'entrar') {
         <button class="esqueci" (click)="esqueciSenha()">Esqueci minha senha</button>
       }

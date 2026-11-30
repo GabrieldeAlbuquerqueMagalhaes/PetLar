@@ -13,7 +13,7 @@ import { QueroConhecer } from '../../shared/quero-conhecer/quero-conhecer';
 // Não tem botão de "rejeitar": o pet não é um produto para ser descartado.
 @Component({
   selector: 'app-descobrir',
-  imports: [Anel, Fatores, PerfilPet, QueroConhecer, Denuncia],
+  imports: [PerfilPet, QueroConhecer, Denuncia],
   templateUrl: './descobrir.html',
   styleUrl: './descobrir.css',
   host: { '(document:keydown)': 'teclado($event)' }
@@ -25,7 +25,7 @@ export class Descobrir {
 
   indicePet = signal(0);
   indiceFoto = signal(0);
-  pet = computed(() => this.petService.pets[this.indicePet()]);
+  pet = computed(() => this.petService.pets[Math.min(this.indicePet(), this.petService.pets.length - 1)]!);
   responsavel = computed(() => this.petService.responsavel(this.pet()));
 
   perfilAberto = signal(false);
@@ -34,11 +34,10 @@ export class Descobrir {
 
   favoritar() {
     this.petService.alternarFavorito(this.pet().id);
-    this.aviso.mostrar(this.petService.ehFavorito(this.pet().id) ? `${this.pet().nome} foi para os favoritos` : 'Removido dos favoritos');
   }
 
   compartilhar() {
-    navigator.clipboard?.writeText(`${location.origin}/descobrir`);
+    navigator.clipboard?.writeText(`${location.origin}${location.pathname}#/descobrir`);
     this.aviso.mostrar(`Link do perfil de ${this.pet().nome} copiado`);
   }
 
@@ -57,7 +56,7 @@ export class Descobrir {
   }
 
   mudarFoto(passo: number) {
-    const nova = this.indiceFoto() + passo;
+    if (!this.pet()) return; const nova = this.indiceFoto() + passo;
     if (nova >= 0 && nova < this.pet().fotos.length) {
       this.indiceFoto.set(nova);
     }

@@ -1,3 +1,4 @@
+import { PETS } from '../../services/dados';
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PetService } from '../../services/pet.service';
@@ -14,9 +15,9 @@ export class Inicio implements OnDestroy {
   petService = inject(PetService);
 
   // os 4 primeiros pets aparecem no celular do topo
-  pets = this.petService.pets.slice(0, 4);
+  pets = PETS.slice(0, 4);
   // a faixa que rola usa a lista duas vezes, para o movimento não ter "buraco"
-  faixa = [...this.petService.pets, ...this.petService.pets];
+  faixa = [...PETS, ...PETS];
 
   indice = signal(0);
   pet = computed(() => this.pets[this.indice()]);
@@ -26,11 +27,11 @@ export class Inicio implements OnDestroy {
 
   passos = [
     { icone: 'explore', titulo: 'Descubra', texto: 'Veja os pets perto de você e deslize para ver mais fotos.' },
-    { icone: 'favorite', titulo: 'Quero conhecer', texto: 'Envie seu interesse com as respostas do seu perfil.' },
-    { icone: 'assignment_turned_in', titulo: 'Análise', texto: 'O responsável vê suas respostas e decide se continua.' },
-    { icone: 'chat_bubble', titulo: 'Conexão', texto: 'Aceitou? O chat é liberado, sem expor seu telefone.' },
+    { icone: 'favorite', titulo: 'Quero conhecer', texto: 'Converse com o responsável sobre os cuidados do pet.' },
+    { icone: 'assignment_turned_in', titulo: 'Análise', texto: 'Troquem informações sobre os cuidados necessários.' },
+    { icone: 'chat_bubble', titulo: 'Conexão', texto: 'Continue a conversa pelo site ou aplicativo.' },
     { icone: 'calendar_month', titulo: 'Encontro', texto: 'Vocês combinam um encontro em local público.' },
-    { icone: 'home', titulo: 'Novo lar', texto: 'Termo aceito pelos dois lados e o pet vai para casa.' }
+    { icone: 'home', titulo: 'Novo lar', texto: 'Combinem os cuidados e uma entrega responsável.' }
   ];
 
   perguntas = [
@@ -44,6 +45,7 @@ export class Inicio implements OnDestroy {
   timerPets = setInterval(() => this.proximoPet(), 3000);
   timerMatch = setInterval(() => this.passoMatch.set((this.passoMatch() + 1) % 3), 2800);
 
+  irPara(id: string) { document.getElementById(id)?.scrollIntoView({behavior:'smooth'}); }
   proximoPet() {
     this.indice.set((this.indice() + 1) % this.pets.length);
     this.enviado.set(false);

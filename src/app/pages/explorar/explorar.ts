@@ -45,7 +45,7 @@ export class Explorar {
     if (this.ordem() === 'perto') {
       return filtrados.sort((a, b) => this.km(a) - this.km(b));
     }
-    return filtrados.sort((a, b) => b.compatibilidade - a.compatibilidade);
+    return filtrados.sort((a, b) => a.nome.localeCompare(b.nome));
   });
 
   // "2,4 km" → 2.4 (para conseguir comparar as distâncias)

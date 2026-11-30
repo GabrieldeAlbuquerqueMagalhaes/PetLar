@@ -20,6 +20,5 @@ export class CardPet {
   favoritar(evento: Event) {
     evento.stopPropagation();       // não deixa o clique no coração abrir o perfil
     this.petService.alternarFavorito(this.pet().id);
-    this.aviso.mostrar(this.petService.ehFavorito(this.pet().id) ? `${this.pet().nome} foi para os favoritos` : 'Removido dos favoritos');
   }
 }

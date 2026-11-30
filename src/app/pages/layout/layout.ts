@@ -39,13 +39,7 @@ export class Layout {
     { rota: '/perfil', icone: 'person', nome: 'Perfil', contador: 0 }
   ]);
 
-  notificacoes = [
-    { icone: 'favorite', titulo: 'Temos uma conexão!', texto: 'Carla aceitou sua solicitação para conhecer o Thor.', quando: '2 min' },
-    { icone: 'chat_bubble', titulo: 'Nova mensagem', texto: 'Carla: “Quer marcar para conhecer ele no sábado?”', quando: '5 min' },
-    { icone: 'assignment_turned_in', titulo: 'Nova solicitação para o Thor', texto: 'Ana enviou interesse · 91% compatível', quando: '1 h' },
-    { icone: 'calendar_month', titulo: 'Encontro confirmado', texto: 'Quinta, 15h, no Abrigo Lar Feliz com a Luna', quando: 'ontem' }
-  ];
-
+  notificacoes = computed(() => this.adocao.conversas().filter(c => c.naoLidas > 0).map(c => ({icone: 'chat_bubble', titulo: c.nome, texto: 'Você tem mensagens não lidas.', quando: ''})));
   abrirNotificacoes() {
     this.notificacoesAbertas.set(true);
     this.notificacoesLidas.set(true);   // abriu, então a bolinha some

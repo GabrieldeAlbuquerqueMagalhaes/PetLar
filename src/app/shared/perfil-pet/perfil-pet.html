@@ -17,7 +17,6 @@
           <h2>{{ pet().nome }}</h2>
           <p><span class="icone pequeno">location_on</span> {{ pet().bairro }}, {{ pet().cidade }} · {{ pet().distancia }}</p>
         </div>
-        <app-anel [valor]="pet().compatibilidade" [tamanho]="68" />
       </div>
 
       <div class="dados">
@@ -60,14 +59,14 @@
       <div class="responsavel">
         <span class="letra">{{ responsavel().nome[0] }}</span>
         <div>
-          <b>{{ responsavel().nome }} @if (responsavel().verificado) { <span class="icone cheio verificado">verified</span> }</b>
+          <b><a [routerLink]="['/perfil', pet().responsavelId]">{{ responsavel().nome }}</a> @if (responsavel().verificado) { <span class="icone cheio verificado">verified</span> }</b>
           <small>{{ responsavel().tipo }} · {{ responsavel().adocoes }} adoções concluídas</small>
         </div>
       </div>
 
       <div class="aviso">
         <span class="icone">lock</span>
-        O endereço exato fica protegido. Você vê só o bairro e a distância aproximada.
+        A localização exibida foi informada pelo responsável no anúncio.
       </div>
 
       <div class="links">
@@ -90,5 +89,5 @@
 </div>
 
 @if (denunciaAberta()) {
-  <app-denuncia [alvo]="'o anúncio de ' + pet().nome" (fechar)="denunciaAberta.set(false)" />
+  <app-denuncia [targetUserId]="pet().responsavelId" [petId]="pet().id" [alvo]="'o anúncio de ' + pet().nome" (fechar)="denunciaAberta.set(false)" />
 }

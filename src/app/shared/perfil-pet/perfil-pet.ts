@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Pet } from '../../models';
 import { AdocaoService } from '../../services/adocao.service';
 import { AvisoService } from '../../services/aviso.service';
@@ -11,7 +12,7 @@ import { Fatores } from '../fatores/fatores';
 // A tela que usa decide quando mostrar; este componente só avisa "fechar" ou "quero conhecer".
 @Component({
   selector: 'app-perfil-pet',
-  imports: [Anel, Fatores, Denuncia],
+  imports: [RouterLink, Fatores, Denuncia],
   templateUrl: './perfil-pet.html',
   styleUrl: './perfil-pet.css'
 })
@@ -29,11 +30,10 @@ export class PerfilPet {
 
   favoritar() {
     this.petService.alternarFavorito(this.pet().id);
-    this.aviso.mostrar(this.petService.ehFavorito(this.pet().id) ? `${this.pet().nome} foi para os favoritos` : 'Removido dos favoritos');
   }
 
   compartilhar() {
-    navigator.clipboard?.writeText(`${location.origin}/descobrir`);
+    navigator.clipboard?.writeText(`${location.origin}${location.pathname}#/descobrir`);
     this.aviso.mostrar(`Link do perfil de ${this.pet().nome} copiado`);
   }
 

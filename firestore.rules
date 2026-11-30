@@ -1,0 +1,193 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() { return signedIn() && request.auth.token.get('admin', false) == true; }
+    function signedIn() { return request.auth != null; }
+    function hasIdentity(uid) {
+      return exists(/databases/$(database)/documents/privateIdentities/$(uid));
+    }
+    function cpfDigits(value) {
+      let a = int(value[0])*10 + int(value[1])*9 + int(value[2])*8 + int(value[3])*7
+        + int(value[4])*6 + int(value[5])*5 + int(value[6])*4 + int(value[7])*3 + int(value[8])*2;
+      let b = int(value[0])*11 + int(value[1])*10 + int(value[2])*9 + int(value[3])*8
+        + int(value[4])*7 + int(value[5])*6 + int(value[6])*5 + int(value[7])*4 + int(value[8])*3 + int(value[9])*2;
+      return int(value[9]) == ((a * 10) % 11) % 10 && int(value[10]) == ((b * 10) % 11) % 10;
+    }
+    function validCpf(value) {
+      return value is string && value.matches('[0-9]{11}')
+        && !(value in ['00000000000','11111111111','22222222222','33333333333','44444444444',
+          '55555555555','66666666666','77777777777','88888888888','99999999999']) && cpfDigits(value);
+    }
+    match /privateIdentities/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['userId','cpf','fullName','noticeVersion','acknowledgedAt','createdAt'])
+        && request.resource.data.userId == uid
+        && validCpf(request.resource.data.cpf)
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 3 && request.resource.data.fullName.size() <= 200
+        && request.resource.data.noticeVersion == '2026-11-29'
+        && request.resource.data.acknowledgedAt == request.time
+        && request.resource.data.createdAt == request.time;
+      // Correction/deletion is reviewed through the trusted administration, not self-service overwriting.
+      allow update, delete: if false;
+    }
+    match /reports/{reportId} {
+      allow read: if signedIn() && (isAdmin() || resource.data.reporterId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['reporterId','targetUserId','petId','reason','description','status','createdAt'])
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.targetUserId is string
+        && request.resource.data.targetUserId != request.auth.uid
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.targetUserId))
+        && (request.resource.data.petId == null || (request.resource.data.petId is string
+          && get(/databases/$(database)/documents/pets/$(request.resource.data.petId)).data.ownerId == request.resource.data.targetUserId))
+        && request.resource.data.reason in ['Maus-tratos','Abandono','Venda de animal','Informação falsa','Golpe ou fraude','Assédio','Perfil falso','Outro motivo']
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 10 && request.resource.data.description.size() <= 4000
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])
+        && request.resource.data.status in ['reviewing','closed','dismissed']
+        && request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
+    }
+    function isConversationMember(conversationId) {
+      return signedIn()
+        && request.auth.uid in get(
+          /databases/$(database)/documents/conversations/$(conversationId)
+        ).data.memberIds;
+    }
+    function validPet(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 80
+        && data.ownerId is string && data.ownerName is string
+        && data.species is string && data.breed is string
+        && data.age is string && data.gender is string
+        && data.location is string && data.location.size() > 0 && data.location.size() <= 120
+        && data.description is string && data.description.size() <= 2000
+        && data.imageUrl is string
+        && ((data.latitude == null && data.longitude == null)
+          || (data.latitude is number && data.longitude is number
+            && data.latitude >= -90 && data.latitude <= 90
+            && data.longitude >= -180 && data.longitude <= 180));
+    }
+
+    match /users/{userId} {
+      allow read: if isAdmin();
+ 
+      allow read, create, update, delete: if signedIn() && request.auth.uid == userId;
+
+      match /termsAcceptances/{version} {
+        allow read: if signedIn() && request.auth.uid == userId;
+        allow create: if signedIn() && request.auth.uid == userId
+          && version == '2026-11-29'
+          && request.resource.data.keys().hasAll(['userId', 'name', 'version', 'scope', 'acceptedAt'])
+          && request.resource.data.keys().hasOnly(['userId', 'name', 'version', 'scope', 'acceptedAt'])
+          && request.resource.data.userId == userId
+          && request.resource.data.version == version
+          && request.resource.data.scope == 'account'
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 200
+          && request.resource.data.acceptedAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+    match /publicProfiles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'photoUrl'])
+        && request.resource.data.name is string && request.resource.data.photoUrl is string;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    match /publicReactions/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['likedPetIds'])
+        && request.resource.data.likedPetIds is list;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    match /pets/{petId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && hasIdentity(request.auth.uid) && validPet(request.resource.data)
+        && request.resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn() && hasIdentity(request.auth.uid) && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && validPet(request.resource.data);
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /conversations/{conversationId} {
+      allow read: if isAdmin();
+      function validMembers(data) {
+        return data.memberIds is list && data.memberIds.size() == 2
+          && data.memberIds[0] is string && data.memberIds[1] is string
+          && data.memberIds[0] != data.memberIds[1]
+          && request.auth.uid in data.memberIds;
+      }
+      function validReadReceipt() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unreadCounts'])
+          && request.resource.data.unreadCounts.diff(resource.data.get('unreadCounts', {}))
+            .affectedKeys().hasOnly([request.auth.uid])
+          && request.resource.data.unreadCounts[request.auth.uid] == 0;
+      }
+      function validMessagePreview() {
+        let next = request.resource.data;
+        let otherId = resource.data.memberIds[0] == request.auth.uid
+          ? resource.data.memberIds[1] : resource.data.memberIds[0];
+        let oldCounts = resource.data.get('unreadCounts', {});
+        return next.diff(resource.data).affectedKeys().hasOnly(['lastMessage', 'updatedAt', 'unreadCounts'])
+          && next.updatedAt == request.time
+          && next.lastMessage.senderId == request.auth.uid
+          && next.lastMessage.timestamp == request.time
+          && next.unreadCounts.keys().hasOnly(resource.data.memberIds)
+          && next.unreadCounts[request.auth.uid] == 0
+          && next.unreadCounts[otherId] == oldCounts.get(otherId, 0) + 1
+          && !exists(/databases/$(database)/documents/conversations/$(conversationId)/messages/$(next.lastMessage.id))
+          && getAfter(/databases/$(database)/documents/conversations/$(conversationId)/messages/$(next.lastMessage.id)).data
+            == next.lastMessage;
+      }
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      allow create: if signedIn() && hasIdentity(request.auth.uid) && validMembers(request.resource.data)
+        && request.resource.data.keys().hasOnly(['memberIds', 'memberNames', 'petId', 'petName'])
+        && request.resource.data.memberNames is map
+        && request.resource.data.memberNames.keys().hasOnly(request.resource.data.memberIds)
+        && get(/databases/$(database)/documents/pets/$(request.resource.data.petId)).data.ownerId
+          in request.resource.data.memberIds
+        && get(/databases/$(database)/documents/pets/$(request.resource.data.petId)).data.ownerId != request.auth.uid
+        && hasIdentity(get(/databases/$(database)/documents/pets/$(request.resource.data.petId)).data.ownerId)
+        && request.resource.data.petName
+          == get(/databases/$(database)/documents/pets/$(request.resource.data.petId)).data.name;
+      allow update: if signedIn() && request.auth.uid in resource.data.memberIds
+        && request.resource.data.memberIds == resource.data.memberIds
+        && request.resource.data.petId == resource.data.petId
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberNames', 'petName'])
+            && request.resource.data.memberNames is map
+            && request.resource.data.memberNames.keys().hasOnly(resource.data.memberIds)
+            && request.resource.data.petName
+              == get(/databases/$(database)/documents/pets/$(resource.data.petId)).data.name)
+          || validReadReceipt() || validMessagePreview()
+        );
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isConversationMember(conversationId);
+        allow create: if isConversationMember(conversationId) && hasIdentity(request.auth.uid)
+          && request.resource.data.keys().hasOnly(['id', 'senderId', 'senderName', 'text', 'timestamp'])
+          && request.resource.data.id == messageId
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.senderName is string
+          && request.resource.data.timestamp == request.time
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 4000
+          && getAfter(/databases/$(database)/documents/conversations/$(conversationId)).data.lastMessage
+            == request.resource.data;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
+

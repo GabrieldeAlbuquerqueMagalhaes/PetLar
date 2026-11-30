@@ -1,130 +1,22 @@
-<div class="pagina">
+<main class="pagina">
   <section class="cartao cabecalho">
-    <span class="avatar">{{ usuario.nome()[0] }}</span>
-    <div class="quem">
-      <h1>{{ usuario.nome() }} <span class="icone cheio verificado">verified</span></h1>
-      <p>{{ usuario.cidade() }} · no Pet Lar desde 2026</p>
-      <div class="chips">
-        <span class="chip"><span class="icone pequeno">favorite</span> {{ petService.favoritos().length }} favoritos</span>
-        <span class="chip"><span class="icone pequeno">assignment_turned_in</span> {{ adocao.solicitacoes().length }} solicitações</span>
-        <span class="chip"><span class="icone pequeno">home</span> {{ adocao.adocoesConcluidas() }} adoções</span>
-      </div>
-    </div>
-    <div class="completo">
-      <app-anel [valor]="usuario.perfilCompleto()" [tamanho]="84" />
-      <small>perfil de adoção</small>
-    </div>
+    @if(previa()){<img [src]="previa()" alt="Sua foto de perfil" class="avatar" style="object-fit:cover">} @else {<span class="avatar">{{usuario.nome()[0]}}</span>}
+    <div class="quem"><h1>{{usuario.nome()}}</h1><p>{{usuario.cidade()}}</p><p>{{pets.favoritos().length}} favoritos · {{pets.cadastrados().length}} anúncios</p></div>
   </section>
-
-  <div class="colunas">
-    <div>
-      <h4>Perfil de adoção</h4>
-      <div class="cartao lista">
-        <a class="opcao" routerLink="/questionario">
-          <span class="icone quadrado" style="background: #0a756e">quiz</span>
-          Questionário de compatibilidade
-          <span class="valor">{{ usuario.perfilCompleto() }}% <span class="icone pequeno">chevron_right</span></span>
-        </a>
-        <button class="opcao" (click)="previaAberta.set(true)">
-          <span class="icone quadrado" style="background: #5563c1">visibility</span>
-          O que o responsável vê
-          <span class="valor"><span class="icone pequeno">chevron_right</span></span>
-        </button>
-        <a class="opcao" routerLink="/solicitacoes">
-          <span class="icone quadrado" style="background: #d8901b">history</span>
-          Histórico de adoções
-          <span class="valor">{{ adocao.adocoesConcluidas() }} <span class="icone pequeno">chevron_right</span></span>
-        </a>
-      </div>
-
-      <h4>Preferências</h4>
-      <div class="cartao lista">
-        <div class="opcao">
-          <span class="icone quadrado" style="background: #ff7b6b">notifications</span>
-          Notificações
-          <!-- interruptor estilo iPhone: liga/desliga o signal -->
-          <button class="interruptor" [class.ligado]="notificacoes()" (click)="alternarNotificacoes()" aria-label="Notificações"></button>
-        </div>
-        <div class="opcao">
-          <span class="icone quadrado" style="background: #17a673">location_on</span>
-          Localização aproximada
-          <button class="interruptor" [class.ligado]="localizacao()" (click)="alternarLocalizacao()" aria-label="Localização"></button>
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <h4>Segurança</h4>
-      <div class="cartao lista">
-        <button class="opcao" (click)="aviso.mostrar('Sua identidade foi verificada em 10/11/2026')">
-          <span class="icone quadrado" style="background: #0a756e">verified_user</span>
-          Verificação de identidade
-          <span class="valor">Aprovada <span class="icone pequeno">chevron_right</span></span>
-        </button>
-        <button class="opcao" (click)="privacidadeAberta.set(true)">
-          <span class="icone quadrado" style="background: #1e3f49">lock</span>
-          Privacidade e dados (LGPD)
-          <span class="valor"><span class="icone pequeno">chevron_right</span></span>
-        </button>
-        <button class="opcao" (click)="aviso.mostrar(adocao.bloqueados() ? 'Você bloqueou ' + adocao.bloqueados() + ' conversa(s)' : 'Você não bloqueou ninguém')">
-          <span class="icone quadrado" style="background: #c9433a">block</span>
-          Usuários bloqueados
-          <span class="valor">{{ adocao.bloqueados() }} <span class="icone pequeno">chevron_right</span></span>
-        </button>
-        <a class="opcao sair" routerLink="/">
-          <span class="icone quadrado" style="background: #53686a">logout</span>
-          Sair
-        </a>
-      </div>
-    </div>
+  <section class="cartao" style="padding:24px;margin-top:20px;max-width:650px">
+    <h2>Editar perfil</h2>
+    <label class="campo"><span>Nome</span><input class="entrada" #nomeInput maxlength="200" [value]="nome()" (input)="nome.set(nomeInput.value)"></label>
+    <label class="campo"><span>Bairro / cidade</span><input class="entrada" #cidadeInput [value]="cidade()" (input)="cidade.set(cidadeInput.value)"></label>
+    <label class="campo"><span>Foto de perfil · JPG, PNG ou WebP até 5 MB</span><input type="file" accept="image/jpeg,image/png,image/webp" [disabled]="ocupado()" (change)="selecionar($event)"></label>
+    @if(mensagem()){<p role="status">{{mensagem()}}</p>}
+    <button class="botao" [disabled]="ocupado() || nome().trim().length < 2" (click)="salvar()">{{ocupado()?'Aguarde…':'Salvar perfil'}}</button>
+  </section>
+  <div class="cartao lista" style="margin-top:20px">
+    <a class="opcao" routerLink="/identificacao">CPF e identificação privada <span class="icone">chevron_right</span></a>
+    <a class="opcao" routerLink="/privacidade">Privacidade e contato <span class="icone">chevron_right</span></a>
+    <a class="opcao" routerLink="/favoritos">Meus favoritos <span class="icone">chevron_right</span></a>
+    <a class="opcao" routerLink="/responsavel">Meus anúncios <span class="icone">chevron_right</span></a>
+    <a class="opcao" routerLink="/termo">Termo e registro do aceite <span class="icone">chevron_right</span></a>
+    <button class="opcao sair" [disabled]="ocupado()" (click)="sair()">Sair da conta</button>
   </div>
-</div>
-
-<!-- JANELA: O QUE O RESPONSÁVEL VÊ -->
-@if (previaAberta()) {
-  <div class="fundo-modal" (click)="previaAberta.set(false)"></div>
-  <div class="modal">
-    <div class="modal-topo">
-      <h2>O que o responsável vê</h2>
-      <button class="botao-icone" (click)="previaAberta.set(false)" aria-label="Fechar"><span class="icone">close</span></button>
-    </div>
-    <div class="modal-corpo">
-      <div class="quem-previa">
-        <span class="letra">{{ usuario.nome()[0] }}</span>
-        <div><b>{{ usuario.nome() }}</b><small>{{ usuario.cidade() }} · identidade verificada</small></div>
-      </div>
-      <dl class="respostas">
-        @for (r of respostas; track r.pergunta) {
-          <div><dt>{{ r.pergunta }}</dt><dd>{{ r.resposta }}</dd></div>
-        }
-      </dl>
-      <div class="aviso"><span class="icone">lock</span> Nunca aparecem: CPF, endereço completo, telefone e documentos.</div>
-    </div>
-  </div>
-}
-
-<!-- JANELA: PRIVACIDADE -->
-@if (privacidadeAberta()) {
-  <div class="fundo-modal" (click)="privacidadeAberta.set(false)"></div>
-  <div class="modal">
-    <div class="modal-topo">
-      <h2>Privacidade e dados</h2>
-      <button class="botao-icone" (click)="privacidadeAberta.set(false)" aria-label="Fechar"><span class="icone">close</span></button>
-    </div>
-    <div class="modal-corpo">
-      <div class="nivel">
-        <span class="icone">public</span>
-        <div><b>Público</b><small>Primeiro nome, cidade e selo de verificado.</small></div>
-      </div>
-      <div class="nivel">
-        <span class="icone">group</span>
-        <div><b>Só quando você envia interesse</b><small>As respostas do questionário e a mensagem que você escrever.</small></div>
-      </div>
-      <div class="nivel">
-        <span class="icone">lock</span>
-        <div><b>Sempre privado</b><small>CPF, documentos, endereço completo e telefone.</small></div>
-      </div>
-      <p class="lgpd">Seguimos a LGPD (Lei Geral de Proteção de Dados): você pode pedir para ver ou apagar seus dados quando quiser.</p>
-    </div>
-  </div>
-}
+</main>

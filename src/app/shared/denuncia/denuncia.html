@@ -1,31 +1,13 @@
-<div class="fundo-modal" (click)="fechar.emit()"></div>
-
-<div class="modal">
-  <div class="modal-topo">
-    <h2>Denunciar</h2>
-    <button class="botao-icone" (click)="fechar.emit()" aria-label="Fechar"><span class="icone">close</span></button>
-  </div>
-
-  <div class="modal-corpo">
-    <p class="explica">O que está acontecendo com {{ alvo() }}? Quem denunciou <b>nunca</b> é revelado.</p>
-
-    <div class="motivos">
-      @for (m of motivos; track m) {
-        <button [class.marcado]="motivo() === m" (click)="motivo.set(m)">
-          <span class="icone pequeno">{{ motivo() === m ? 'radio_button_checked' : 'radio_button_unchecked' }}</span>
-          {{ m }}
-        </button>
-      }
-    </div>
-
-    <label class="campo">
-      <span>Detalhes (opcional)</span>
-      <textarea class="entrada" placeholder="Conte o que você viu. Evite colocar dados pessoais."></textarea>
-    </label>
-  </div>
-
-  <div class="modal-rodape">
-    <button class="botao botao-claro" (click)="fechar.emit()">Cancelar</button>
-    <button class="botao botao-escuro" [disabled]="!motivo()" (click)="enviar()">Enviar denúncia</button>
-  </div>
-</div>
+<div class="fundo-modal" (click)="!ocupado() && fechar.emit()"></div>
+<section class="modal" role="dialog" aria-modal="true" aria-label="Denunciar perfil">
+<div class="modal-topo"><h2>Denunciar {{alvo()}}</h2><button class="botao-icone" [disabled]="ocupado()" (click)="fechar.emit()" aria-label="Fechar"><span class="icone">close</span></button></div>
+<div class="modal-corpo">
+@if(enviado()){<h3>Denúncia registrada</h3><p>Seu relato ficou disponível para análise da administração. Isso não é um boletim de ocorrência.</p>}
+@else {
+<p>Relate o que aconteceu. A denúncia não será exibida no perfil público. Não inclua CPF, documentos ou dados de outras pessoas no texto.</p>
+<label class="campo"><span>Motivo</span><select class="entrada" #motivoInput [value]="motivo()" (change)="motivo.set(motivoInput.value)"><option value="">Selecione</option>@for(m of motivos;track m){<option [value]="m">{{m}}</option>}</select></label>
+<label class="campo"><span>Descreva o ocorrido</span><textarea class="entrada" #descricaoInput minlength="10" maxlength="4000" [value]="descricao()" (input)="descricao.set(descricaoInput.value)"></textarea></label>
+@if(erro()){<p role="alert">{{erro()}}</p>}
+}
+</div><div class="modal-rodape">@if(enviado()){<button class="botao" (click)="fechar.emit()">Fechar</button>}@else{<button class="botao" [disabled]="ocupado() || !motivo() || descricao().trim().length<10 || !targetUserId()" (click)="enviar()">{{ocupado()?'Enviando…':'Enviar denúncia'}}</button>}</div>
+</section>

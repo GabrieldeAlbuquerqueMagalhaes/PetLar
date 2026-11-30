@@ -3,39 +3,22 @@
     <!-- boas-vindas -->
     <section class="ola">
       <small>{{ saudacao }}, {{ usuario.nome() }} 👋</small>
-      <h1>Tem {{ petService.pets.length }} pets perto de você esperando para <em>te conhecer</em>.</h1>
+      <h1>Tem {{ petService.pets.length }} pets esperando para <em>te conhecer</em>.</h1>
       <div class="botoes">
         <a class="botao" routerLink="/descobrir"><span class="icone">explore</span> Abrir o feed</a>
         <a class="botao transparente" routerLink="/explorar">Explorar com filtros</a>
       </div>
     </section>
 
-    <!-- perfil de compatibilidade -->
-    <section class="cartao perfil">
-      <div class="perfil-topo">
-        <app-anel [valor]="usuario.perfilCompleto()" [tamanho]="64" />
-        <div>
-          <h3>Perfil de compatibilidade</h3>
-          <small>Quanto mais completo, melhores as recomendações</small>
-        </div>
-      </div>
-      @if (usuario.perfilCompleto() < 100) {
-        <p><span class="icone pequeno feito">check_circle</span> Moradia e pessoas da casa</p>
-        <p><span class="icone pequeno feito">check_circle</span> Rotina e tempo sozinho</p>
-        <p><span class="icone pequeno">radio_button_unchecked</span> Experiência e preferências</p>
-        <a class="botao botao-pequeno botao-claro" routerLink="/questionario">Continuar questionário</a>
-      } @else {
-        <p><span class="icone pequeno feito">check_circle</span> Tudo respondido! Suas recomendações estão completas.</p>
-      }
-    </section>
+
   </div>
 
   <!-- adoção em andamento -->
   @if (emAndamento(); as s) {
     <section class="cartao andamento">
-      <img [src]="petService.foto(petService.buscar(s.petId).fotos[0], 200)" alt="" />
+      <img [src]="petService.foto(petService.buscar(s.petId)?.fotos[0], 200)" alt="" />
       <div class="andamento-texto">
-        <h3>Sua adoção de {{ petService.buscar(s.petId).nome }}</h3>
+        <h3>Sua adoção de {{ petService.buscar(s.petId)?.nome }}</h3>
         <small>Próximo passo: <b>{{ s.proximoPasso }}</b></small>
         <!-- uma barrinha para cada etapa -->
         <div class="etapas">
@@ -48,9 +31,9 @@
     </section>
   }
 
-  <div class="titulo-secao"><h2>Recomendados para você</h2><a routerLink="/explorar">Ver todos</a></div>
+  <div class="titulo-secao"><h2>Pets disponíveis</h2><a routerLink="/explorar">Ver todos</a></div>
   <div class="grade">
-    @for (pet of recomendados; track pet.id) {
+    @for (pet of recomendados(); track pet.id) {
       <app-card-pet [pet]="pet" (abrir)="petAberto.set(pet)" />
     }
   </div>

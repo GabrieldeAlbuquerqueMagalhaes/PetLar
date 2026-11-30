@@ -4,17 +4,20 @@
 export interface Pet {
   id: string;
   nome: string;
-  especie: 'Cão' | 'Gato';
-  sexo: 'Macho' | 'Fêmea';
+  especie: string;
+  sexo: string;
   idade: string;
-  fase: 'filhote' | 'adulto' | 'idoso';
-  porte: 'Pequeno' | 'Médio' | 'Grande';
+  fase: string;
+  porte: string;
   raca: string;
   peso: string;
   bairro: string;
   cidade: string;
   distancia: string;
-  compatibilidade: number;
+  compatibilidade: number | null;
+  responsavelNome?: string;
+  isOrganization?: boolean;
+  isAdopted?: boolean;
   responsavelId: string;
   novo: boolean;
   fotos: string[];

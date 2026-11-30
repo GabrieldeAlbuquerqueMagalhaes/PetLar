@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { AdocaoService } from '../../services/adocao.service';
 import { AvisoService } from '../../services/aviso.service';
@@ -8,7 +9,7 @@ import { Denuncia } from '../../shared/denuncia/denuncia';
 // Só existe conversa depois que o responsável aceita a solicitação.
 @Component({
   selector: 'app-mensagens',
-  imports: [Denuncia],
+  imports: [Denuncia, RouterLink],
   templateUrl: './mensagens.html',
   styleUrl: './mensagens.css'
 })
@@ -39,6 +40,7 @@ export class Mensagens {
   areaMensagens = viewChild<ElementRef>('area');
 
   constructor() {
+    effect(() => { if (!this.celular && !this.adocao.conversaSelecionada() && this.adocao.conversas().length) this.adocao.abrirConversa(this.adocao.conversas()[0].id); });
     // toda vez que chega mensagem nova, rola o chat para o final
     effect(() => {
       this.conversa()?.mensagens.length;
@@ -59,30 +61,23 @@ export class Mensagens {
     this.adocao.conversaSelecionada.set('');
   }
 
-  enviar(campo: HTMLInputElement) {
+  async enviar(campo: HTMLInputElement) {
     const texto = campo.value.trim();
     if (!texto) return;
-    this.adocao.enviarMensagem(this.conversa()!.id, texto);
-    campo.value = '';
+    if (await this.adocao.enviarMensagem(this.conversa()!.id, texto)) campo.value = '';
   }
 
-  confirmarEncontro() {
+  async confirmarEncontro() {
     // a data vem do campo como "2026-11-21"; mostramos como "21/11"
     const [ano, mes, dia] = this.data().split('-');
-    this.adocao.marcarEncontro(this.conversa()!.id, `${dia}/${mes}`, this.hora(), this.local());
-    this.encontroAberto.set(false);
+    const sent = await this.adocao.marcarEncontro(this.conversa()!.id, `${dia}/${mes}`, this.hora(), this.local());
+    if (!sent) return; this.encontroAberto.set(false);
     this.aviso.mostrar('Proposta de encontro enviada');
-  }
-
-  bloquear() {
-    this.adocao.bloquearConversa(this.conversa()!.id);
-    this.menuAberto.set(false);
-    this.aviso.mostrar(`${this.conversa()!.nome} foi bloqueado`);
   }
 
   ultimaMensagem(id: string) {
     const conversa = this.adocao.conversas().find(c => c.id === id)!;
     const ultima = conversa.mensagens[conversa.mensagens.length - 1];
-    return ultima.encontro ? '📅 Proposta de encontro' : ultima.texto;
+    if (!ultima) return 'Inicie a conversa'; return ultima.encontro ? '📅 Proposta de encontro' : ultima.texto;
   }
 }

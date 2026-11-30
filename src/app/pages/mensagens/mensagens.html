@@ -1,14 +1,14 @@
-<div class="mensagens" [class.com-conversa]="conversa()">
+@if (adocao.erro()) { <p role="alert">{{ adocao.erro() }}</p> }<div class="mensagens" [class.com-conversa]="conversa()">
   <!-- LISTA DE CONVERSAS -->
   <aside class="conversas">
     <h1 class="pagina-titulo">Mensagens</h1>
     @for (c of adocao.conversas(); track c.id) {
       <button class="item-conversa" [class.marcada]="c.id === conversa()?.id" (click)="abrir(c.id)">
-        <img [src]="c.foto ? petService.foto(c.foto, 160) : petService.foto(petService.buscar(c.petId).fotos[0], 160)" alt="" />
+        <img [src]="c.foto ? petService.foto(c.foto, 160) : petService.foto(petService.buscar(c.petId)?.fotos[0], 160)" alt="" />
         <div class="resumo">
-          <b>{{ c.nome }}</b>
+          <a [routerLink]="['/perfil', adocao.outroUsuario(c.id)]">{{ c.nome }}</a>
           <p>{{ ultimaMensagem(c.id) }}</p>
-          <small>Sobre {{ petService.buscar(c.petId).nome }} · {{ c.status }}</small>
+          <small>Sobre {{ petService.buscar(c.petId)?.nome }} · {{ c.status }}</small>
         </div>
         @if (c.naoLidas) { <span class="nao-lidas">{{ c.naoLidas }}</span> }
       </button>
@@ -16,7 +16,7 @@
       <div class="vazio">
         <span class="icone">chat_bubble</span>
         <h3>Nenhuma conversa ainda</h3>
-        <p>As conversas aparecem quando um responsável aceita sua solicitação.</p>
+        <p>Abra um anúncio e toque em Conversar para conhecer o pet.</p>
       </div>
     }
   </aside>
@@ -26,10 +26,10 @@
     <section class="chat">
       <header class="chat-topo">
         <button class="botao-icone voltar" (click)="voltar()" aria-label="Voltar"><span class="icone">arrow_back</span></button>
-        <img class="foto-redonda" [src]="petService.foto(petService.buscar(c.petId).fotos[0], 120)" alt="" />
+        <img class="foto-redonda" [src]="petService.foto(petService.buscar(c.petId)?.fotos[0], 120)" alt="" />
         <div class="quem">
-          <b>{{ c.nome }}</b>
-          <small>Conversa sobre {{ petService.buscar(c.petId).nome }} · {{ c.status }}</small>
+          <a [routerLink]="['/perfil', adocao.outroUsuario(c.id)]">{{ c.nome }}</a>
+          <small>Conversa sobre {{ petService.buscar(c.petId)?.nome }} · {{ c.status }}</small>
         </div>
         @if (!c.bloqueada) {
           <button class="botao-icone" (click)="encontroAberto.set(true)" aria-label="Marcar encontro"><span class="icone">calendar_month</span></button>
@@ -39,9 +39,6 @@
           @if (menuAberto()) {
             <div class="menu-lista">
               <button (click)="denunciaAberta.set(true); menuAberto.set(false)"><span class="icone pequeno">flag</span> Denunciar</button>
-              @if (!c.bloqueada) {
-                <button class="perigo" (click)="bloquear()"><span class="icone pequeno">block</span> Bloquear {{ c.nome }}</button>
-              }
             </div>
           }
         </div>
@@ -129,7 +126,7 @@
     }
 
     @if (denunciaAberta()) {
-      <app-denuncia [alvo]="'a conversa com ' + c.nome" (fechar)="denunciaAberta.set(false)" />
+      <app-denuncia [targetUserId]="adocao.outroUsuario(c.id)" [alvo]="'a conversa com ' + c.nome" (fechar)="denunciaAberta.set(false)" />
     }
   }
 </div>
