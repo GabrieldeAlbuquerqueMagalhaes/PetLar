@@ -19,14 +19,14 @@
           <button (click)="favoritar()" [class.ativo]="petService.ehFavorito(pet().id)">
             <span class="icone" [class.cheio]="petService.ehFavorito(pet().id)">favorite</span>Salvar
           </button>
-          <button (click)="perfilAberto.set(true)"><span class="icone">info</span>Detalhes</button>
+          <button (click)="perfilAberto.set(true)"><span class="icone" aria-hidden="true">info</span>Detalhes</button>
           <button (click)="compartilhar()"><span class="icone">share</span>Enviar</button>
           <button (click)="denunciaAberta.set(true)"><span class="icone">flag</span>Denunciar</button>
         </div>
 
         <div class="dados-pet" (click)="$event.stopPropagation()">
           <h2>{{ pet().nome }} <small>{{ pet().idade }}</small></h2>
-          <p><span class="icone pequeno">location_on</span> {{ pet().bairro }} · {{ pet().distancia }} · {{ responsavel().nome }}</p>
+          <p><span class="icone pequeno" aria-hidden="true">location_on</span> {{ pet().bairro }} · {{ responsavel().nome }}</p>
           <div class="chips">
             @for (c of pet().caracteristicas; track c) { <span>{{ c }}</span> }
           </div>

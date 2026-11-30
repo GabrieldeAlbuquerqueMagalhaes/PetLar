@@ -21,6 +21,7 @@ const assert=require('node:assert/strict');
  const executablePath=process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
  const browser=await chromium.launch({executablePath,headless:true});
  const page=await browser.newPage({viewport:{width:1280,height:900}});const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.addInitScript(()=>{if(location.hostname==='127.0.0.1')sessionStorage.setItem('petlar-local-emulators','1');});
  page.on('console',msg=>{if(msg.type()==='warning'||msg.type()==='error')console.log('Browser:',msg.text());});
  await page.route(/https:\/\/(identitytoolkit|securetoken|firestore)\.googleapis\.com\//,route=>{
    errors.push('Teste tentou acessar serviço de produção: '+new URL(route.request().url()).hostname);
